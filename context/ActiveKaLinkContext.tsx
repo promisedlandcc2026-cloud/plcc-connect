@@ -1,4 +1,4 @@
-import React, { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 
@@ -21,7 +21,7 @@ export function ActiveKaLinkProvider({ children }: { children: React.ReactNode }
   const location = useLocation();
   const [call, setCall] = useState<ActiveCall | null>(null);
   const [minimized, setMinimized] = useState(false);
-  useEffect(() => { setMinimized(true); }, [location.key]);
+  useLayoutEffect(() => { setMinimized(true); }, [location.key]);
   useEffect(() => {
     if (!isAuthenticated) setCall(null);
   }, [isAuthenticated]);
