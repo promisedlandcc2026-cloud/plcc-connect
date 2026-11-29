@@ -100,14 +100,15 @@ describe('mobile Hands | Chat | Attendance', () => {
     assert.ok(read('components/huddle/HuddleTabSheet.tsx').includes('data-testid="huddle-tab-sheet"'));
   });
 
-  it('ConnectVoiceHuddle wires tabs, chat DataReceived, and attendance', () => {
+  it('ConnectVoiceHuddle wires the tabs, saved call chat, and attendance', () => {
     const src = read('components/community/ConnectVoiceHuddle.tsx');
     assert.ok(src.includes('HuddleMobileTabs'));
     assert.ok(src.includes('HuddleHandsPanel'));
     assert.ok(src.includes('HuddleChatPanel'));
     assert.ok(src.includes('RoomEvent.DataReceived'));
     assert.ok(src.includes('publishData'));
-    assert.ok(src.includes('HUDDLE_CHAT_TOPIC'));
+    assert.ok(src.includes("huddleChatRequest(channelId, { action: 'list' }"));
+    assert.ok(src.includes("huddleChatRequest(channelId, { action: 'delete'"));
     assert.ok(src.includes("setActiveTab('attendance')"));
     assert.ok(src.includes("variant=\"embedded\""));
   });

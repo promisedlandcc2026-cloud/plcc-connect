@@ -20,15 +20,31 @@ function go(url: string) {
 export const AppsSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { identity } = useAuth();
   const [opening, setOpening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const apps: Array<{ label: string; note: string; open: () => void | Promise<void> }> = [
     {
       label: 'PLCC Ka Link',
       note: 'Chats, messages, calls and prayer rooms',
       open: async () => {
+        setError(null);
+        const separate = isCallActive();
+        const tab = separate ? window.open('about:blank', '_blank') : null;
+        if (separate && !tab) {
+          setError('Allow pop-ups to open Ka Link without leaving your call.');
+          return;
+        }
+        if (tab) tab.opener = null;
         setOpening(true);
-        const url = await awcChatSignedInUrl('/community/chat').catch(() => `${AWC_CHAT_ORIGIN}/community/chat`);
-        go(url);
-        setOpening(false);
+        try {
+          const url = await awcChatSignedInUrl('/community/chat').catch(() => `${AWC_CHAT_ORIGIN}/community/chat`);
+          if (tab) {
+            if (!tab.closed) tab.location.replace(url);
+          } else {
+            window.location.href = url;
+          }
+        } finally {
+          setOpening(false);
+        }
       },
     },
     ...(canOpenVaultStaffLink(identity?.role)
@@ -52,6 +68,7 @@ export const AppsSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </button>
         </div>
         <p className="px-5 pb-3 text-sm text-[#5B6658]">Same sign-in everywhere. During a call they open in a new tab, so your call keeps going.</p>
+        {error ? <p role="alert" className="px-5 pb-3 text-sm text-burgundy">{error}</p> : null}
         <ul>
           {apps.map((a) => (
             <li key={a.label}>
