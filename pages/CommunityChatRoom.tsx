@@ -13,13 +13,15 @@ import {
 } from '../lib/communityChatTypes';
 import {
   fetchChatMessages,
+  canDeleteOtherChatMessages,
+  removeChatMessage,
   fetchDmList,
   fetchHuddleStatuses,
   markChatChannelRead,
   sendChatMessage,
 } from '../lib/communityChatClient';
 import { dmDisplayName } from '../lib/dmRecents';
-import { ConnectVoiceHuddle } from '../components/community/ConnectVoiceHuddle';
+import { useActiveKaLink } from '../context/ActiveKaLinkContext';
 import { Button } from '../components/ui/Button';
 import { parseHuddleIntent } from '../lib/liveHuddles';
 import { fetchIntercessorsAccess } from '../lib/intercessorsClient';
@@ -62,16 +64,20 @@ export const CommunityChatRoomPage: React.FC = () => {
   const huddleLive = liveHuddleChannel === channelId;
   const openedInvite = useRef<string | null>(null);
   const [huddleCount, setHuddleCount] = useState(0);
-  const [huddleOpen, setHuddleOpen] = useState(false);
-  const [huddleMode, setHuddleMode] = useState<'join' | 'start'>('join');
+  const { channelId: activeCall, open: openCall } = useActiveKaLink();
+  const huddleOpen = activeCall === channelId;
   const bottomRef = useRef<HTMLDivElement>(null);
   /** Moderators: warn, then block, an unruly member (Nov 19). Canaan decides who may. */
+  const [deleteChannel, setDeleteChannel] = useState<string | null>(null);
   const [mayWarn, setMayWarn] = useState(false);
   const [conductTarget, setConductTarget] = useState<ConductTarget | null>(null);
   const validChannel = UUID_RE.test(channelId);
   useEffect(() => {
     if (!validChannel) return;
     let alive = true;
+    void canDeleteOtherChatMessages(channelId).then((ok) => {
+      if (alive) setDeleteChannel(ok ? channelId : null);
+    }).catch(() => { if (alive) setDeleteChannel(null); });
     void canModerateConduct(channelId).then((ok) => alive && setMayWarn(ok));
     return () => {
       alive = false;
@@ -264,6 +270,15 @@ export const CommunityChatRoomPage: React.FC = () => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length]);
 
+  const deleteMessage = async (id: string) => {
+    try {
+      await removeChatMessage(id);
+      await load();
+    } catch {
+      setError('Could not remove the message.');
+    }
+  };
+
   const onSend = async () => {
     const content = draft.trim();
     if (!content || sending || !validChannel) return;
@@ -284,11 +299,10 @@ export const CommunityChatRoomPage: React.FC = () => {
     }
   };
 
-  const openHuddle = (mode: 'join' | 'start') => {
-    setHuddleMode(mode);
-    setHuddleOpen(true);
+  const openHuddle = useCallback((mode: 'join' | 'start') => {
+    openCall({ channelId, channelName: roomTitle, mode, audioOnly: isPrayerWatchRoom });
     setHuddleIntent(null);
-  };
+  }, [channelId, isPrayerWatchRoom, openCall, roomTitle]);
 
   useEffect(() => {
     const query = new URLSearchParams(location.search);
@@ -298,10 +312,8 @@ export const CommunityChatRoomPage: React.FC = () => {
     if (openedInvite.current === inviteKey) return;
     openedInvite.current = inviteKey;
     if (huddleOpen) return;
-    setHuddleMode('join');
-    setHuddleOpen(true);
-    setHuddleIntent(null);
-  }, [location.key, location.search, validChannel, isDm, memberAccessState, liveHuddleChannel, channelId, huddleOpen]);
+    openHuddle('join');
+  }, [location.key, location.search, validChannel, isDm, memberAccessState, liveHuddleChannel, channelId, huddleOpen, openHuddle]);
 
   if (!validChannel) {
     return (
@@ -495,6 +507,10 @@ export const CommunityChatRoomPage: React.FC = () => {
                 >
                   {msg.isDeleted ? 'Message removed' : msg.content}
                 </p>
+                {!msg.isDeleted && (mine || (!isDm && deleteChannel === channelId)) ? (
+                  <button type="button" onClick={() => void deleteMessage(msg.id)}
+                    className="min-h-9 text-xs font-semibold underline">Remove message</button>
+                ) : null}
               </article>
             );
           })
@@ -548,7 +564,7 @@ export const CommunityChatRoomPage: React.FC = () => {
         <button
           type="submit"
           disabled={sending || !draft.trim()}
-          className="min-h-[48px] min-w-[48px] rounded-2xl bg-burgundy text-white flex items-center justify-center disabled:opacity-40"
+          className="min-h-[48px] min-w-[48px] shrink-0 rounded-2xl bg-burgundy text-white flex items-center justify-center disabled:opacity-40"
           aria-label="Send message"
         >
           {sending ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
@@ -556,18 +572,7 @@ export const CommunityChatRoomPage: React.FC = () => {
       </form>
 
       {conductTarget ? <ConductSheet target={conductTarget} onClose={() => setConductTarget(null)} /> : null}
-      {huddleOpen ? (
-        <ConnectVoiceHuddle
-          channelId={channelId}
-          channelName={roomTitle}
-          audioOnly={isPrayerWatchRoom}
-          mode={huddleMode}
-          onClose={() => {
-            setHuddleOpen(false);
-            void loadHuddle();
-          }}
-        />
-      ) : null}
+
     </main>
   );
 };

@@ -411,7 +411,8 @@ describe('Connect Ka Link bridge + UI wiring', () => {
     assert.ok(room.includes('Join Ka Link'));
     assert.ok(room.includes('bg-emerald-500'));
     assert.ok(room.includes('Start Ka Link'));
-    assert.ok(room.includes('ConnectVoiceHuddle'));
+    assert.ok(room.includes('useActiveKaLink'));
+    assert.ok(readFileSync(join(root, 'context/ActiveKaLinkContext.tsx'), 'utf8').includes('ConnectVoiceHuddle'));
     assert.ok(overlay.includes('livekit-client'));
     assert.ok(overlay.includes('Enable sound'));
     assert.ok(overlay.includes('fetchHuddleToken'));

@@ -1,3 +1,5 @@
+import { useAuth } from '../../context/AuthContext';
+import { canDeleteOtherChatMessages, huddleChatRequest } from '../../lib/communityChatClient';
 import { HuddleRecordingsSheet } from '../huddle/HuddleRecordingsSheet';
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ModeratorRoomBar, PersonActionsSheet } from '../huddle/HuddleModeratorTools';
@@ -113,14 +115,8 @@ const DailyBackupHuddle = lazy(() =>
   import('./DailyBackupHuddle').then((m) => ({ default: m.DailyBackupHuddle }))
 );
 import {
-  appendHuddleChatMessage,
-  buildHuddleChatWirePayload,
   type HuddleChatReplyRef,
   createHuddleChatId,
-  decodeIncomingHuddleChat,
-  encodeHuddleChatPayload,
-  HUDDLE_CHAT_TOPIC,
-  hydrateHuddleChatMessage,
   type HuddleChatMessage,
 } from '../../lib/huddleChat';
 import {
@@ -239,6 +235,8 @@ type Props = {
   /** start = first token mint; join = enter existing LIVE room */
   mode?: 'join' | 'start';
   onClose: () => void;
+  minimized?: boolean;
+  onMinimizedChange?: (value: boolean) => void;
   /** Show inside a panel (Prayer Watch) instead of full screen. */
   embedded?: boolean;
   /** Voice only: no camera buttons (Intercessors' prayer calls). */
@@ -359,6 +357,8 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
   channelName,
   mode = 'join',
   onClose,
+  minimized: controlledMinimized,
+  onMinimizedChange,
   embedded = false,
   audioOnly = false,
   prayerWatch = false,
@@ -398,7 +398,9 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
   const [roster, setRoster] = useState<HuddleRosterEntry[]>([]);
   const [activeTab, setActiveTab] = useState<HuddleMobileTabId | null>(null);
   /** Prayer room shrunk to a small floating bar so the chat underneath can be used. */
-  const [minimized, setMinimized] = useState(false);
+  const [localMinimized, setLocalMinimized] = useState(false);
+  const minimized = controlledMinimized ?? localMinimized;
+  const setMinimized = onMinimizedChange ?? setLocalMinimized;
   /** Side panel tab in the prayer room: who is here, or the room's information. */
   const [sideTab, setSideTab] = useState<'people' | 'info'>('people');
   const [chatMessages, setChatMessages] = useState<HuddleChatMessage[]>([]);
@@ -834,15 +836,14 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
   }, [disconnectRoom]);
 
   const enableSound = useCallback(async () => {
-    let unlocked = true;
-    for (const el of audioElsRef.current.values()) {
-      try {
-        await el.play();
-      } catch {
-        unlocked = false;
-      }
+    if (roomRef.current) {
+      await resumeAudioRef.current();
+      return;
     }
-    if (unlocked) setNeedSoundTap(false);
+    const pending: Promise<void>[] = [];
+    for (const element of audioElsRef.current.values()) pending.push(element.play());
+    const results = await Promise.allSettled(pending);
+    setNeedSoundTap(results.some((result) => result.status === 'rejected'));
   }, []);
 
   const join = useCallback(async (opts?: { reconnect?: boolean }) => {
@@ -1058,19 +1059,7 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
               /* not a reaction — fall through to chat */
             }
           }
-          const msg = decodeIncomingHuddleChat({
-            bytes: payload,
-            senderIdentity: participant.identity,
-            senderName: displayName(participant),
-            localIdentity: room.localParticipant.identity,
-            localCanModerate: canModerateRef.current,
-            topic: topic ?? null,
-          });
-          if (!msg) return;
-          setChatMessages((prev) => appendHuddleChatMessage(prev, msg));
-          if (activeTabRef.current !== 'chat' && !msg.isLocal) {
-            setChatUnread((n) => n + 1);
-          }
+
         })
         .on(RoomEvent.RecordingStatusChanged, (recording) => {
           if (roomRef.current === room) setIsRecording(recording);
@@ -1340,25 +1329,19 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
   const resumeAudio = useCallback(async (cameBack = false) => {
     const room = roomRef.current;
     if (!room || !mountedRef.current) return;
-    let blocked = false;
-    try {
-      await room.startAudio();
-    } catch {
-      blocked = true;
-    }
+    // Safari needs each play request to start in the original tap, before any await.
+    const pending = [room.startAudio()];
     for (const el of audioElsRef.current.values()) {
-      // iPhones: after the background, audio can keep "playing" with no sound. Re-attach it.
       if (cameBack && el.srcObject) {
         const stream = el.srcObject;
         el.srcObject = null;
         el.srcObject = stream;
-      } else if (!el.paused) continue;
-      try {
-        await el.play();
-      } catch {
-        blocked = true;
       }
+      pending.push(el.play());
     }
+    const results = await Promise.allSettled(pending);
+    if (roomRef.current !== room || !mountedRef.current) return;
+    const blocked = results.some((result) => result.status === 'rejected');
     setNeedSoundTap(blocked || !room.canPlaybackAudio);
   }, []);
   resumeAudioRef.current = resumeAudio;
@@ -1517,14 +1500,27 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
     const started = Date.now();
     const slowTimer = next ? window.setTimeout(() => {
       if (roomRef.current !== room || micOperation.current !== room) return;
-      setNotice('Still turning on your microphone. If Chrome is asking for access, allow it to continue.');
+      setNotice('Still turning on your microphone. If your browser is asking for access, allow it to continue.');
       reportIssue({ area: 'huddle', code: 'huddle_mic_enable_slow', channelId, extra: { durationSec: 5 } });
     }, 5_000) : undefined;
     selfMuteIntentRef.current = true;
     try {
-      await room.localParticipant.setMicrophoneEnabled(next);
+      const enableOnce = async () => {
+        await room.localParticipant.setMicrophoneEnabled(next);
+        if (next && !room.localParticipant.isMicrophoneEnabled) throw new Error('Microphone did not publish');
+      };
+      try {
+        await enableOnce();
+      } catch (err) {
+        const { reason } = huddleMicrophoneFailure(err);
+        if (!next || roomRef.current !== room || !huddleMicrophonePublishAllowed(room.localParticipant.permissions) ||
+            (reason !== 'unknown' && reason !== 'device_unavailable')) throw err;
+        const stale = room.localParticipant.getTrackPublication(Track.Source.Microphone)?.track;
+        if (stale) await room.localParticipant.unpublishTrack(stale, true).catch(() => undefined);
+        if (roomRef.current !== room || !huddleMicrophonePublishAllowed(room.localParticipant.permissions)) throw err;
+        await enableOnce();
+      }
       if (roomRef.current !== room) return;
-      if (next && !room.localParticipant.isMicrophoneEnabled) throw new Error('Microphone did not publish');
       setMicEnabled(next);
       micEnabledRef.current = next;
       if (next) setHostMuteNotice(null);
@@ -1852,38 +1848,75 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
     [channelId]
   );
 
+  const { identity } = useAuth();
+  const [dailyCanDeleteChat, setDailyCanDeleteChat] = useState(false);
+  useEffect(() => {
+    if (!dailyCreds) return;
+    let active = true;
+    void canDeleteOtherChatMessages(channelId).then((allowed) => {
+      if (active) setDailyCanDeleteChat(allowed);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [channelId, dailyCreds]);
+  const [chatRefresh, setChatRefresh] = useState(0);
+  const lastChatIds = useRef<Set<string> | null>(null);
+  useEffect(() => { lastChatIds.current = null; }, [channelId]);
+  useEffect(() => {
+    if (conn !== 'connected' && !dailyCreds) return;
+    let alive = true;
+    let timer: number | undefined;
+    const load = async () => {
+      try {
+        const rows = await huddleChatRequest(channelId, { action: 'list' });
+        if (!alive) return;
+        const byId = new Map(rows.map((row) => [row.id, row]));
+        const local = roomRef.current?.localParticipant.identity ?? identity?.id;
+        const previous = lastChatIds.current;
+        if (previous && activeTabRef.current !== 'chat') {
+          const unread = rows.filter((row) => row.user_id !== local && !previous.has(row.id)).length;
+          if (unread) setChatUnread((count) => count + unread);
+        }
+        lastChatIds.current = new Set(byId.keys());
+        setChatMessages(rows.map((row) => {
+          const reply = row.reply_to ? byId.get(row.reply_to) : undefined;
+          return {
+            id: row.id,
+            text: row.body,
+            sentAt: Date.parse(row.created_at),
+            senderIdentity: row.user_id,
+            senderName: row.sender_name,
+            isLocal: row.user_id === local,
+            showModeratorBadge: row.user_id === local && canModerateRef.current,
+            ...(reply ? { reply: { id: reply.id, name: reply.sender_name, text: reply.body.slice(0, 120) } } : {}),
+          };
+        }));
+      } catch {
+        if (alive) setChatMessages((items) => items.filter(({ sentAt }) => sentAt > Date.now() - 86400000));
+      } finally {
+        if (alive) timer = window.setTimeout(load, 4000);
+      }
+    };
+    void load();
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [channelId, conn, chatRefresh, dailyCreds, identity?.id]);
+
   const sendChat = useCallback(async (text: string, reply?: HuddleChatReplyRef | null) => {
-    const room = roomRef.current;
-    if (!room) return;
-    const local = room.localParticipant;
-    const wire = buildHuddleChatWirePayload({
-      id: createHuddleChatId(),
-      text,
-      reply,
-    });
-    if (!wire) return;
     setChatSending(true);
     try {
-      await local.publishData(encodeHuddleChatPayload(wire), {
-        reliable: true,
-        topic: HUDDLE_CHAT_TOPIC,
-      });
-      const localMsg = hydrateHuddleChatMessage({
-        payload: wire,
-        senderIdentity: local.identity,
-        senderName: displayName(local),
-        localIdentity: local.identity,
-        localCanModerate: canModerateRef.current,
-      });
-      if (localMsg) {
-        setChatMessages((prev) => appendHuddleChatMessage(prev, localMsg));
-      }
-    } catch {
-      setError('Could not send Ka Link chat message.');
+      await huddleChatRequest(channelId, { action: 'send', id: createHuddleChatId(), text, replyTo: reply?.id });
+      setChatRefresh((value) => value + 1);
     } finally {
       setChatSending(false);
     }
-  }, []);
+  }, [channelId]);
+
+  const deleteCallChat = async (id: string) => {
+    await huddleChatRequest(channelId, { action: 'delete', id });
+    setChatRefresh((value) => value + 1);
+  };
 
   const participantFor = (identity: string): Participant | null => {
     const room = roomRef.current;
@@ -2006,7 +2039,12 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
           </div>
         }
       >
-        <DailyBackupHuddle creds={dailyCreds} title={title} onClose={onClose} embedded={embedded} />
+        <DailyBackupHuddle
+          creds={dailyCreds} title={title} onClose={onClose} embedded={embedded}
+          minimized={minimized} onMinimizedChange={setMinimized}
+          chat={<HuddleChatPanel messages={chatMessages} onSend={sendChat} sending={chatSending}
+            onDelete={canModerate || dailyCanDeleteChat ? deleteCallChat : undefined} />}
+        />
       </Suspense>
     );
   }
@@ -2694,7 +2732,7 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
           {activeTab === 'hands' && !prayerWatch ? (
             <HuddleHandsPanel raised={raisedEntries} handRaised={handRaised} onToggleHand={() => void toggleHand()} />
           ) : null}
-          {activeTab === 'chat' ? <HuddleChatPanel messages={chatMessages} onSend={sendChat} sending={chatSending} /> : null}
+          {activeTab === 'chat' ? <HuddleChatPanel messages={chatMessages} onSend={sendChat} onDelete={canModerate ? deleteCallChat : undefined} sending={chatSending} /> : null}
           {activeTab === 'attendance' && !prayerWatch ? <HuddlePeoplePanel variant="embedded" roster={roster} title="Attendance" /> : null}
         </HuddleTabSheet>
       </div>
@@ -3211,6 +3249,7 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
           <HuddleChatPanel
             messages={chatMessages}
             onSend={sendChat}
+            onDelete={canModerate ? deleteCallChat : undefined}
             sending={chatSending}
           />
         ) : null}

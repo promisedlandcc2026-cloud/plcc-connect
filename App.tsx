@@ -8,6 +8,7 @@ import { NotificationsProvider } from './context/NotificationsContext';
 import BirthdayPopup from './components/BirthdayPopup';
 import { SeasonThemeProvider } from './components/season/SeasonThemeProvider';
 import { HuddleLiveProvider } from './context/HuddleLiveContext';
+import { ActiveKaLinkProvider } from './context/ActiveKaLinkContext';
 import { DmCallProvider } from './context/DmCallContext';
 import { UpdateBanner } from './components/ui/UpdateBanner';
 import { MemberGate } from './components/auth/MemberGate';
@@ -594,11 +595,13 @@ const App: React.FC = () => {
             <HuddleLiveProvider>
               {/* Private calls in DMs (voice / video): rings anywhere in the app. */}
               <DmCallProvider>
+                <ActiveKaLinkProvider>
                 <AppShell
                   hasSeenSplash={hasSeenSplash}
                   onSplashComplete={() => setHasSeenSplash(true)}
                 />
                 <ReportHost />
+                </ActiveKaLinkProvider>
               </DmCallProvider>
             </HuddleLiveProvider>
           </NotificationsProvider>

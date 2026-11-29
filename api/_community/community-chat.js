@@ -76,6 +76,9 @@ const ALLOWED_RESOURCES = new Set([
   'dm-list',
   'dm-call',
   'huddle-moderate',
+  'huddle-chat',
+  'room-info',
+  'message-delete',
   'huddle-recording',
   'huddle-songs',
   'member-conduct',
@@ -398,6 +401,49 @@ async function handleBridge(req, res) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    if (resource === 'room-info' || resource === 'message-delete') {
+      if (req.method !== 'POST') return json(res, 405, { ok: false, message: 'Only POST is supported.' });
+      const parsed = parseJsonBody(req);
+      const key = resource === 'room-info' ? 'channelId' : 'messageId';
+      const id = parsed.ok ? parsed.body?.[key] : null;
+      if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/i.test(id)) {
+        return json(res, 400, { ok: false, message: 'Invalid chat request.' });
+      }
+      const route = resource === 'room-info' ? 'room-info' : 'delete-message';
+      const upstream = await fetch(buildVaultCommunityChatIssuesUrl(originResult.origin, route), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token}` },
+        body: JSON.stringify({ [key]: id }),
+        signal: controller.signal,
+        redirect: 'error',
+      });
+      if (!upstream.ok) return mapUpstreamError(res, upstream.status);
+      const reply = await upstream.json().catch(() => null);
+      if (reply?.ok !== true) return json(res, 502, { ok: false, message: 'Chat is temporarily unavailable.' });
+      return json(res, 200, { ok: true, ...(key === 'channelId' ? { canDeleteOthers: reply.canDeleteOthers === true } : {}) });
+    }
+
+    if (resource === 'huddle-chat') {
+      if (req.method !== 'POST') return json(res, 405, { ok: false, message: 'Only POST is supported.' });
+      const parsed = parseJsonBody(req);
+      if (!parsed.ok) return json(res, 400, { ok: false, message: 'Invalid call chat request.' });
+      const { action, channelId, id, text, replyTo } = parsed.body || {};
+      const upstream = await fetch(buildVaultCommunityChatIssuesUrl(originResult.origin, 'huddle-chat'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token}` },
+        body: JSON.stringify({ action, channelId, id, text, replyTo }),
+        signal: controller.signal,
+        redirect: 'error',
+      });
+      const body = await upstream.json().catch(() => null);
+      if (!upstream.ok || body?.ok !== true) {
+        return json(res, upstream.ok ? 502 : upstream.status, {
+          ok: false, message: body?.error || 'Call chat is temporarily unavailable.',
+        });
+      }
+      return json(res, upstream.status, { ok: true, ...(action === 'list' ? { messages: body.messages } : {}) });
+    }
+
     if (resource === 'dm-list') {
       if (req.method !== 'GET') {
         res.setHeader('Allow', 'GET');

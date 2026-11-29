@@ -497,3 +497,44 @@ export async function getHuddleRecordingUrl(channelId: string, recordingId: stri
 export async function deleteHuddleRecording(channelId: string, recordingId: string): Promise<void> {
   await recordingCall({ channelId, action: 'delete', recordingId });
 }
+
+export type SavedHuddleChatRow = {
+  id: string;
+  user_id: string;
+  sender_name: string;
+  body: string;
+  reply_to: string | null;
+  created_at: string;
+};
+
+export async function huddleChatRequest(
+  channelId: string,
+  action: { action: 'list' } | { action: 'send'; id: string; text: string; replyTo?: string } | { action: 'delete'; id: string },
+): Promise<SavedHuddleChatRow[]> {
+  const res = await authedFetch('/api/community-chat?resource=huddle-chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channelId, ...action }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.ok) throw new Error(data?.message || 'Call chat is temporarily unavailable.');
+  return Array.isArray(data.messages) ? data.messages : [];
+}
+
+export async function canDeleteOtherChatMessages(channelId: string): Promise<boolean> {
+  const res = await authedFetch('/api/community-chat?resource=room-info', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channelId }),
+  });
+  return res.ok && (await res.json())?.canDeleteOthers === true;
+}
+
+export async function removeChatMessage(messageId: string): Promise<void> {
+  const res = await authedFetch('/api/community-chat?resource=message-delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messageId }),
+  });
+  if (!res.ok) throw new Error('Could not remove this message.');
+}
