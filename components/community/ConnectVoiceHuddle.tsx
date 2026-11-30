@@ -431,6 +431,7 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
   /** Side panel tab in the prayer room: who is here, or the room's information. */
   const [sideTab, setSideTab] = useState<'people' | 'info'>('people');
   const savedChatReadyRef = useRef(false);
+  const callChatSetupPendingRef = useRef(false);
   const [savedChatReady, setSavedChatReady] = useState(false);
   const [chatMessages, setChatMessages] = useState<HuddleChatMessage[]>([]);
   const [chatUnread, setChatUnread] = useState(0);
@@ -1905,6 +1906,7 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
   const lastChatIds = useRef<Set<string> | null>(null);
   useEffect(() => {
     lastChatIds.current = null;
+    callChatSetupPendingRef.current = false;
     savedChatReadyRef.current = false;
     setSavedChatReady(false);
   }, [channelId]);
@@ -1913,9 +1915,11 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
     let alive = true;
     let timer: number | undefined;
     const load = async () => {
+      let nextPoll = 4000;
       try {
         const rows = await huddleChatRequest(channelId, { action: 'list' });
         if (!alive) return;
+        callChatSetupPendingRef.current = false;
         savedChatReadyRef.current = true;
         setSavedChatReady(true);
         const byId = new Map(rows.map((row) => [row.id, row]));
@@ -1939,10 +1943,17 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
             ...(reply ? { reply: { id: reply.id, name: reply.sender_name, text: reply.body.slice(0, 120) } } : {}),
           };
         }));
-      } catch {
+      } catch (error) {
+        if (!alive) return;
+        if (error instanceof CallChatSetupPending) {
+          callChatSetupPendingRef.current = true;
+          savedChatReadyRef.current = false;
+          setSavedChatReady(false);
+          nextPoll = 60000;
+        }
         if (alive) setChatMessages((items) => items.filter(({ sentAt }) => sentAt > Date.now() - 86400000));
       } finally {
-        if (alive) timer = window.setTimeout(load, 4000);
+        if (alive) timer = window.setTimeout(load, nextPoll);
       }
     };
     void load();
@@ -1957,6 +1968,7 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
     try {
       const id = createHuddleChatId();
       try {
+        if (callChatSetupPendingRef.current && roomRef.current) throw new CallChatSetupPending();
         await huddleChatRequest(channelId, { action: 'send', id, text, replyTo: reply?.id });
       } catch (err) {
         const local = roomRef.current?.localParticipant;
