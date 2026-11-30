@@ -541,3 +541,15 @@ export async function removeChatMessage(messageId: string): Promise<void> {
   });
   if (!res.ok) throw new Error('Could not remove this message.');
 }
+
+export async function fetchHuddleAvatars(channelId: string, signal: AbortSignal): Promise<Record<string, string>> {
+  const res = await authedFetch('/api/community-chat?resource=huddle-avatars', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channelId }),
+    signal,
+  });
+  if (!res.ok) return {};
+  const data = await res.json();
+  return Object.fromEntries((data.avatars ?? []).map(({ identity, url }: { identity: string; url: string }) => [identity, url]));
+}

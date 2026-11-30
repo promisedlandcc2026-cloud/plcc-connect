@@ -1,5 +1,6 @@
+import { HuddlePersonAvatar } from '../huddle/HuddlePersonAvatar';
 import { useAuth } from '../../context/AuthContext';
-import { canDeleteOtherChatMessages, CallChatSetupPending, huddleChatRequest } from '../../lib/communityChatClient';
+import { canDeleteOtherChatMessages, CallChatSetupPending, fetchHuddleAvatars, huddleChatRequest } from '../../lib/communityChatClient';
 import { HuddleRecordingsSheet } from '../huddle/HuddleRecordingsSheet';
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ModeratorRoomBar, PersonActionsSheet } from '../huddle/HuddleModeratorTools';
@@ -401,6 +402,26 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
   const captionsOnRef = useRef(captionsOn);
   const [needSoundTap, setNeedSoundTap] = useState(false);
   const [tiles, setTiles] = useState<Tile[]>([]);
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
+  const participantKey = tiles.map(({ identity }) => identity).sort().join(',');
+  useEffect(() => {
+    if (conn !== 'connected' || !participantKey) {
+      setAvatars({});
+      return;
+    }
+    const controller = new AbortController();
+    // Allow the service roster to catch up to the local join/leave event.
+    const timer = window.setTimeout(() => {
+      void fetchHuddleAvatars(channelId, controller.signal).then((photos) => {
+        if (!controller.signal.aborted) setAvatars(photos);
+      }).catch(() => undefined);
+    }, 500);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [channelId, conn, participantKey]);
+
   const [roster, setRoster] = useState<HuddleRosterEntry[]>([]);
   const [activeTab, setActiveTab] = useState<HuddleMobileTabId | null>(null);
   /** Prayer room shrunk to a small floating bar so the chat underneath can be used. */
@@ -2706,7 +2727,7 @@ export const ConnectVoiceHuddle: React.FC<Props> = ({
                     <ul className="pr-people">
                       {peopleList.map((tile) => (
                         <li key={tile.identity} className="pr-person">
-                          <span className={`pr-avatar ${tile.speaking && tile.micOn ? 'is-speaking' : ''}`}>{initials(tile.name)}</span>
+                          <HuddlePersonAvatar url={avatars[tile.identity]} initials={initials(tile.name)} speaking={tile.speaking && tile.micOn} />
                           {canModerate && !tile.isLocal ? (
                             <button
                               type="button"
