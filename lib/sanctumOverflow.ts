@@ -11,8 +11,8 @@ export interface SanctumOverflow {
   hearsJordan?: boolean;
 }
 
-/** The overflow room's addresses: plccone.org, plus the old Render one (Dec 2026 switch). */
-const SANCTUM_ORIGINS = new Set([new URL(SANCTUM_ORIGIN).origin, 'https://plcc-sanctum.onrender.com', 'https://prayer.plccone.org']);
+/** The overflow room's addresses: Render address (overflow stays on plcc-sanctum.onrender.com). */
+const SANCTUM_ORIGINS = new Set([new URL(SANCTUM_ORIGIN).origin, 'https://plcc-sanctum.onrender.com']);
 
 /** Only follow links back to PLCC Sanctum itself. */
 function safeJoinUrl(url: unknown): string | undefined {
