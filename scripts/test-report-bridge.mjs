@@ -23,19 +23,19 @@ describe('report bridge', () => {
   });
 
   it('forwards to the fixed Vault path with sourceApp forced to connect', async () => {
-    process.env.VAULT_API_ORIGIN = 'https://plcc-opal.vercel.app';
+    process.env.VAULT_API_ORIGIN = 'https://app.plccone.org';
     let seen;
     globalThis.fetch = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ ok: true }), { status: 200 }); };
     const r = mkRes();
     await handleReportBridge({ method: 'POST', headers: { authorization: `Bearer ${JWT}` }, body: { kind: 'safety', sourceApp: 'canaan', details: 'x' } }, r);
     assert.equal(r.code, 200);
-    assert.equal(seen.url, 'https://plcc-opal.vercel.app/api/vault?resource=report');
+    assert.equal(seen.url, 'https://app.plccone.org/api/vault?resource=report');
     assert.equal(seen.init.headers.Authorization, `Bearer ${JWT}`);
     assert.equal(JSON.parse(seen.init.body).sourceApp, 'connect');
   });
 
   it('passes Vault validation messages through', async () => {
-    process.env.VAULT_API_ORIGIN = 'https://plcc-opal.vercel.app';
+    process.env.VAULT_API_ORIGIN = 'https://app.plccone.org';
     globalThis.fetch = async () => new Response(JSON.stringify({ ok: false, error: 'Please describe the problem' }), { status: 400 });
     const r = mkRes();
     await handleReportBridge({ method: 'POST', headers: { authorization: `Bearer ${JWT}` }, body: { kind: 'problem' } }, r);

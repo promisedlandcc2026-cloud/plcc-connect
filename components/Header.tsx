@@ -85,7 +85,7 @@ export const Header: React.FC = () => {
       </p>
 
       <a
-        href="https://sanctum-live-nine.vercel.app"
+        href="https://plccone.org"
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-full bg-white text-xs font-bold text-burgundy uppercase tracking-widest hover:bg-gray-50 transition-colors mb-4 border border-gray-100 shadow-sm"

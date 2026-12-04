@@ -5,7 +5,7 @@
 import { isSupabaseConfigured, supabase } from './supabase';
 
 export const CHAT_MOVED = import.meta.env.VITE_CHAT_MOVED === 'true';
-export const AWC_CHAT_ORIGIN = String(import.meta.env.VITE_CHAT_ORIGIN || 'https://plcc-chat.vercel.app').replace(/\/+$/, '');
+export const AWC_CHAT_ORIGIN = String(import.meta.env.VITE_CHAT_ORIGIN || 'https://kalink.plccone.org').replace(/\/+$/, '');
 
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 

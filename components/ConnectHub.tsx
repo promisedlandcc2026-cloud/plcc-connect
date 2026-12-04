@@ -121,7 +121,7 @@ export const ConnectHub: React.FC = () => {
             </a>
           </div>
           <a
-            href="https://sanctum-live-nine.vercel.app"
+            href="https://plccone.org"
             target="_blank"
             rel="noopener noreferrer"
             className="text-xs font-bold text-burgundy uppercase tracking-widest hover:text-gold transition-colors shrink-0"

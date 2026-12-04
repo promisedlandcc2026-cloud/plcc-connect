@@ -5,7 +5,7 @@ export const Footer: React.FC = () => {
   return (
     <footer className="mt-auto py-10 px-6 text-center">
       <a
-        href="https://sanctum-live-nine.vercel.app"
+        href="https://plccone.org"
         target="_blank"
         rel="noopener noreferrer"
         className="text-xs text-burgundy hover:text-gold uppercase tracking-widest font-bold transition-colors block mb-2"

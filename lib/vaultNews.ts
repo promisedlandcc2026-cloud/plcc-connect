@@ -55,6 +55,6 @@ export function vaultNewsShareText(item: VaultNewsItem, homeUrl?: string): strin
     .join(' · ');
   const home =
     homeUrl ||
-    (typeof window !== 'undefined' ? window.location.origin : 'https://plcc-connect.vercel.app');
+    (typeof window !== 'undefined' ? window.location.origin : 'https://tribes.plccone.org');
   return [`Canaan News · ${kind}`, item.title, '', item.body, '', `— ${who}`, 'Promised Land Christian Center', home].join('\n');
 }

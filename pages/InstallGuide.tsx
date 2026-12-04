@@ -111,7 +111,7 @@ const Toggle: React.FC<{
 const SAFARI_FIRST: Step = {
   say: (
     <>
-      Open <b>plcc-connect.vercel.app</b> in <b>Safari</b>.
+      Open <b>tribes.plccone.org</b> in <b>Safari</b>.
     </>
   ),
   more: (
@@ -227,7 +227,7 @@ export const InstallGuidePage: React.FC = () => {
     {
       say: (
         <>
-          Go to <b>plcc-connect.vercel.app</b>.
+          Go to <b>tribes.plccone.org</b>.
         </>
       ),
       more: (
@@ -298,7 +298,7 @@ export const InstallGuidePage: React.FC = () => {
     {
       say: (
         <>
-          Go to <b>plcc-connect.vercel.app</b>.
+          Go to <b>tribes.plccone.org</b>.
         </>
       ),
       more: (
@@ -319,7 +319,7 @@ export const InstallGuidePage: React.FC = () => {
       more: (
         <>
           On some phones the three dots are at the bottom right instead. Check the address bar says{' '}
-          <b>plcc-connect.vercel.app</b> first, so you add Tribes and not the church website.
+          <b>tribes.plccone.org</b> first, so you add Tribes and not the church website.
         </>
       ),
       photos: [PHOTO.androidDots],
@@ -355,7 +355,7 @@ export const InstallGuidePage: React.FC = () => {
   ];
 
   const samsungSteps: Step[] = [
-    { say: <>Open <b>plcc-connect.vercel.app</b> in <b>Samsung Internet</b>.</> },
+    { say: <>Open <b>tribes.plccone.org</b> in <b>Samsung Internet</b>.</> },
     {
       say: (
         <>
@@ -531,7 +531,7 @@ export const InstallGuidePage: React.FC = () => {
         </section>
 
         <p className="rounded-2xl bg-gold/15 p-4 text-base text-ink">
-          <b>Helping someone else?</b> Send them <b>plcc-connect.vercel.app/install</b>. It opens these same steps.
+          <b>Helping someone else?</b> Send them <b>tribes.plccone.org/install</b>. It opens these same steps.
         </p>
       </div>
     </div>

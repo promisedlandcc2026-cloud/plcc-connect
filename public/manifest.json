@@ -34,7 +34,7 @@
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://plcc-connect.vercel.app/manifest.json"
+      "url": "https://tribes.plccone.org/manifest.json"
     }
   ]
 }

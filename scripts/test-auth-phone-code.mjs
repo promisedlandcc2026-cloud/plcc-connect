@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it, beforeEach, afterEach } from 'node:test';
 
-process.env.VAULT_API_ORIGIN = 'https://plcc-opal.vercel.app';
+process.env.VAULT_API_ORIGIN = 'https://app.plccone.org';
 const { default: handler } = await import('../api/auth-phone.js');
 
 function mockRes() {
@@ -41,7 +41,7 @@ describe('auth-phone bridge — text codes', () => {
   it('code-request → Vault auth-phone-code request, returns the message only', async () => {
     const res = await post({ action: 'code-request', purpose: 'signin', phone: '+15085551234', password: 'ignored', host: 'evil.example' });
     assert.equal(res.statusCode, 200);
-    assert.equal(calls[0].url, 'https://plcc-opal.vercel.app/api/vault?resource=auth-phone-code');
+    assert.equal(calls[0].url, 'https://app.plccone.org/api/vault?resource=auth-phone-code');
     assert.deepEqual(calls[0].body, { action: 'request', purpose: 'signin', phone: '+15085551234' });
     assert.equal(res.body.ok, true);
     assert.match(res.body.message, /code/);
@@ -78,7 +78,7 @@ describe('auth-phone bridge — text codes', () => {
   it('password actions still use the original path', async () => {
     reply = { status: 200, body: { ok: true, access_token: 'at', refresh_token: 'rt' } };
     await post({ action: 'signin', phone: '+15085551234', password: 'secret1' });
-    assert.equal(calls[0].url, 'https://plcc-opal.vercel.app/api/vault?resource=auth-phone');
+    assert.equal(calls[0].url, 'https://app.plccone.org/api/vault?resource=auth-phone');
   });
 
   it('rejects unknown actions without calling the Vault', async () => {

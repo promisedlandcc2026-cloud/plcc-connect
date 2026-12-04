@@ -27,7 +27,7 @@ export const FamilyStatusPanel: React.FC<Props> = ({ state, summary }) => {
         </h2>
         <p className="text-sm text-gray-700 leading-relaxed">{familyUnlinkedCopy()}</p>
         <a
-          href="mailto:info@sanctum-live-nine.vercel.app"
+          href="mailto:info@plccone.org"
           className="inline-flex w-full min-h-[48px] items-center justify-center rounded-2xl bg-burgundy text-white text-sm font-bold"
         >
           Contact PLCC
@@ -54,7 +54,7 @@ export const FamilyStatusPanel: React.FC<Props> = ({ state, summary }) => {
         </h2>
         <p className="text-sm text-gray-700 leading-relaxed">{familyHouseholdConflictCopy()}</p>
         <a
-          href="mailto:info@sanctum-live-nine.vercel.app"
+          href="mailto:info@plccone.org"
           className="inline-flex w-full min-h-[48px] items-center justify-center rounded-2xl bg-burgundy text-white text-sm font-bold"
         >
           Ask PLCC staff for help

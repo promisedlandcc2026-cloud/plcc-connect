@@ -6,7 +6,7 @@ export const CHURCH_INFO = {
   /** Leave empty until PLCC gives a church phone — the Call button hides itself. */
   phone: "",
   email: "promisedlandcc2026@gmail.com",
-  website: "https://sanctum-live-nine.vercel.app",
+  website: "https://plccone.org",
   schedule: [
     { day: "Sunday", time: "10:30 AM – 12:30 PM", event: "Sunday Celebration Service" },
     { day: "Wednesday", time: "7:30 PM – 9:30 PM", event: "Mid-Week Empowerment Bible Study" }
@@ -130,7 +130,7 @@ export const UPCOMING_EVENTS = [
     description: 'Join us for food, fellowship, and community as we celebrate together on the church grounds.',
     image_url: '/events/fellowship-cookout.jpg',
     rsvp_enabled: true,
-    rsvp_url: 'https://plcc-opal.vercel.app/fellowship-cookout',
+    rsvp_url: 'https://app.plccone.org/fellowship-cookout',
   },
   {
     id: '1',

@@ -1,4 +1,4 @@
-/** Church photo gallery — the same photos as sanctum-live-nine.vercel.app/gallery, via /api/gallery. */
+/** Church photo gallery — the same photos as plccone.org/gallery, via /api/gallery. */
 
 export type GalleryItem = {
   id: string;

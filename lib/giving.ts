@@ -4,7 +4,7 @@
  * Contribution Book. Connect only links to it.
  */
 
-const DEFAULT_TITHE_URL = 'https://plcc-tithe.vercel.app';
+const DEFAULT_TITHE_URL = 'https://give.plccone.org';
 
 export type GiveMethod = 'card' | 'bank' | 'zelle' | 'venmo' | 'cashapp';
 

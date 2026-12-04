@@ -24,7 +24,7 @@ async function load(entry) {
   return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
 }
 
-const VAULT = 'https://plcc-opal.vercel.app';
+const VAULT = 'https://app.plccone.org';
 const THANKSGIVING = '86ac9498-ee56-4c6a-baae-079832b0ea73';
 const MARRIEDS = 'a1b2c3d4-e5f6-4789-a012-202612121800';
 

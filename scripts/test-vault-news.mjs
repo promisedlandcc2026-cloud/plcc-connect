@@ -26,8 +26,8 @@ const root = join(__dirname, '..');
 
 describe('vault origin paths', () => {
   it('uses fixed Vault resources', () => {
-    assert.equal(buildVaultNewsUrl('https://plcc-opal.vercel.app'), 'https://plcc-opal.vercel.app' + VAULT_NEWS_PATH);
-    assert.equal(buildVaultHealthUrl('https://plcc-opal.vercel.app'), 'https://plcc-opal.vercel.app' + VAULT_HEALTH_PATH);
+    assert.equal(buildVaultNewsUrl('https://app.plccone.org'), 'https://app.plccone.org' + VAULT_NEWS_PATH);
+    assert.equal(buildVaultHealthUrl('https://app.plccone.org'), 'https://app.plccone.org' + VAULT_HEALTH_PATH);
     assert.ok(VAULT_NEWS_PATH.includes('resource=vault-news'));
     assert.ok(VAULT_HEALTH_PATH.includes('resource=health'));
   });
