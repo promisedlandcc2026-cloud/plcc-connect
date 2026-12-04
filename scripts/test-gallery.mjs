@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildGalleryFeed, sanitizeGalleryItem } from '../api/_utils/galleryBridge.js';
 
-const ORIGIN = 'https://sanctum-live-nine.vercel.app';
+const ORIGIN = 'https://www.plccone.org';
 
 function mockFetch(routes) {
   const real = globalThis.fetch;

@@ -17,7 +17,7 @@ async function load(entry) {
   return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
 }
 
-const SITE = 'https://sanctum-live-nine.vercel.app';
+const SITE = 'https://www.plccone.org';
 const verseContent = (note = '') =>
   `${note ? `${note}\n\n` : ''}📖 Psalms 133:1 · KJV\n“Behold, how good and how pleasant it is for brethren to dwell together in unity!”\n${SITE}/bible?t=eng_kjv&b=PSA&c=133&v=1`;
 

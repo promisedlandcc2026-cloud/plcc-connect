@@ -301,7 +301,7 @@ export const MemberFamilyPage: React.FC = () => {
               PLCC staff can help update household or guardian information.
             </p>
             <a
-              href="mailto:info@sanctum-live-nine.vercel.app"
+              href="mailto:info@plccone.org"
               className="inline-flex w-full min-h-[48px] items-center justify-center rounded-2xl bg-white border border-burgundy/15 text-burgundy text-sm font-bold"
             >
               Contact PLCC

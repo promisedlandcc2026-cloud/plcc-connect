@@ -11,12 +11,15 @@ export interface SanctumOverflow {
   hearsJordan?: boolean;
 }
 
+/** The overflow room's addresses: Render address (overflow stays on plcc-sanctum.onrender.com). */
+const SANCTUM_ORIGINS = new Set([new URL(SANCTUM_ORIGIN).origin, 'https://plcc-sanctum.onrender.com']);
+
 /** Only follow links back to PLCC Sanctum itself. */
 function safeJoinUrl(url: unknown): string | undefined {
   if (typeof url !== 'string') return undefined;
   try {
     const parsed = new URL(url);
-    return parsed.origin === new URL(SANCTUM_ORIGIN).origin && parsed.pathname.startsWith('/join/') ? parsed.toString() : undefined;
+    return SANCTUM_ORIGINS.has(parsed.origin) && parsed.pathname.startsWith('/join/') ? parsed.toString() : undefined;
   } catch {
     return undefined;
   }

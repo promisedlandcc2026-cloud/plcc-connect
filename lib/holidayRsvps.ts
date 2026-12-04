@@ -135,7 +135,7 @@ export function featuredHolidayRsvp(
 }
 
 /**
- * Vault links stored without the hash (e.g. https://plcc-opal.vercel.app/events/:id/rsvp)
+ * Vault links stored without the hash (e.g. https://one.plccone.org/events/:id/rsvp)
  * open the Vault home page. Insert `/#` for Vault-origin links; leave others alone.
  */
 export function normalizeVaultRsvpLink(url: string): string {

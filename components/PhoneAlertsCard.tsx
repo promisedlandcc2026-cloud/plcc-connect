@@ -105,7 +105,7 @@ export const PhoneAlertsCard: React.FC<{ variant?: 'full' | 'nudge' }> = ({ vari
     content = (
       <>
         <p className="text-[15px] text-ink-soft">
-          The browser still reports notifications blocked for this site. In Chrome, open plcc-connect.vercel.app, then tap the icon beside the address → Permissions → Notifications → Allow. Return here and check again.
+          The browser still reports notifications blocked for this site. In Chrome, open tribes.plccone.org, then tap the icon beside the address → Permissions → Notifications → Allow. Return here and check again.
         </p>
         <Button variant="secondary" fullWidth disabled={busy} onClick={() => void run(async () => {
           const next = await getAlertsState();
