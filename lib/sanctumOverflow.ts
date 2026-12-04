@@ -1,7 +1,7 @@
 /** PLCC Sanctum's overflow room, offered when a Ka Link prayer room is full (50 seats). */
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
 
-export const SANCTUM_ORIGIN = String(env.VITE_SANCTUM_ORIGIN || 'https://prayer.plccone.org').replace(/\/+$/, '');
+export const SANCTUM_ORIGIN = String(env.VITE_SANCTUM_ORIGIN || 'https://plcc-sanctum.onrender.com').replace(/\/+$/, '');
 
 export interface SanctumOverflow {
   available: boolean;
@@ -12,7 +12,7 @@ export interface SanctumOverflow {
 }
 
 /** The overflow room's addresses: plccone.org, plus the old Render one (Dec 2026 switch). */
-const SANCTUM_ORIGINS = new Set([new URL(SANCTUM_ORIGIN).origin, 'https://prayer.plccone.org', 'https://plcc-sanctum.onrender.com']);
+const SANCTUM_ORIGINS = new Set([new URL(SANCTUM_ORIGIN).origin, 'https://plcc-sanctum.onrender.com', 'https://prayer.plccone.org']);
 
 /** Only follow links back to PLCC Sanctum itself. */
 function safeJoinUrl(url: unknown): string | undefined {

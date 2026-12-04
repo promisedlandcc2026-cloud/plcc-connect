@@ -31,7 +31,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
-const ORIGIN = 'https://app.plccone.org';
+const ORIGIN = 'https://one.plccone.org';
 const JWT = 'aaa.bbb.ccc';
 const PASS = `AWC1.${'ab'.repeat(32)}`;
 const SEASON = { key: '2026-fall', label: 'Fall 2026', emoji: '🍂' };

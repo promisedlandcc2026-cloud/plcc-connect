@@ -7,7 +7,7 @@
  *   - photos staff uploaded in the website admin (/api/gallery)
  * Public photos only — no sign-in needed. Cached for an hour.
  * Rides on api/vault-news.js (bridge=gallery) for the Hobby function limit.
- *   AWC_SITE_ORIGIN — optional, defaults to https://plccone.org
+ *   AWC_SITE_ORIGIN — optional, defaults to https://www.plccone.org
  */
 
 const TIMEOUT_MS = 12000;
@@ -32,8 +32,8 @@ const LEGACY_PROMO = [
 let cache = { at: 0, body: null };
 
 function siteOrigin() {
-  const raw = String(process.env.AWC_SITE_ORIGIN || 'https://plccone.org').trim().replace(/\/+$/, '');
-  return /^https:\/\/[a-z0-9.-]+$/i.test(raw) ? raw : 'https://plccone.org';
+  const raw = String(process.env.AWC_SITE_ORIGIN || 'https://www.plccone.org').trim().replace(/\/+$/, '');
+  return /^https:\/\/[a-z0-9.-]+$/i.test(raw) ? raw : 'https://www.plccone.org';
 }
 
 async function getJson(url) {

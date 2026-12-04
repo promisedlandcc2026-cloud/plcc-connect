@@ -26,9 +26,9 @@ import {
 
 describe('parseVaultApiOrigin', () => {
   it('accepts https origin', () => {
-    const r = parseVaultApiOrigin('https://app.plccone.org/');
+    const r = parseVaultApiOrigin('https://one.plccone.org/');
     assert.equal(r.ok, true);
-    if (r.ok) assert.equal(r.origin, 'https://app.plccone.org');
+    if (r.ok) assert.equal(r.origin, 'https://one.plccone.org');
   });
 
   it('rejects credentials, query, fragment, path', () => {
@@ -39,7 +39,7 @@ describe('parseVaultApiOrigin', () => {
   });
 
   it('rejects http in production mode', () => {
-    assert.equal(parseVaultApiOrigin('http://app.plccone.org').ok, false);
+    assert.equal(parseVaultApiOrigin('http://one.plccone.org').ok, false);
   });
 
   it('allows http localhost when allowHttpLocal', () => {
