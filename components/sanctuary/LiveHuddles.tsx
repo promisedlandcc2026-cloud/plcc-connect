@@ -29,6 +29,7 @@ export const LiveHuddles: React.FC<{ tone?: 'dark' | 'light' }> = ({ tone = 'dar
   const [status, setStatus] = useState<Record<string, HuddleChannelStatus>>({});
   const [family, setFamily] = useState<{ live: boolean; count: number } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [statusUnavailable, setStatusUnavailable] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const refresh = useCallback(async (list: CommunityChatChannel[]) => {
@@ -37,7 +38,8 @@ export const LiveHuddles: React.FC<{ tone?: 'dark' | 'light' }> = ({ tone = 'dar
       fetchHuddleStatuses(ids).catch(() => null),
       fetchFamilyHuddleStatus().catch(() => null),
     ]);
-    if (byChannel) setStatus(byChannel);
+    setStatus(byChannel ?? {});
+    setStatusUnavailable(!byChannel || !fam);
     setFamily(fam && fam.configured ? { live: fam.live, count: fam.participantCount } : null);
   }, []);
 
@@ -67,9 +69,9 @@ export const LiveHuddles: React.FC<{ tone?: 'dark' | 'light' }> = ({ tone = 'dar
     };
   }, [refresh]);
 
-  if (failed || !channels || channels.length === 0) return null;
+  if (!channels && !failed) return null;
 
-  const rows = liveHuddleRows(channels, status);
+  const rows = liveHuddleRows(channels ?? [], status);
   const anyLive = rows.length > 0 || Boolean(family?.live);
 
   return (
@@ -86,14 +88,14 @@ export const LiveHuddles: React.FC<{ tone?: 'dark' | 'light' }> = ({ tone = 'dar
           )}
           Live Ka Links
         </h2>
-        <button
+        {channels ? <button
           type="button"
           onClick={() => setPickerOpen(true)}
           onTouchStart={prefetchCommunityChatChunks}
-          className={light ? 'min-h-[40px] rounded-full border border-[#C9A35A] px-3.5 text-[13px] font-bold text-[#12301f] hover:bg-[#C9A35A]/10' : 'min-h-[40px] rounded-full border border-[#F2D98A]/40 px-3.5 text-[13px] font-bold text-leaf'}
+          className={light ? 'min-h-[44px] rounded-full border border-[#C9A35A] px-3.5 text-[13px] font-bold text-[#12301f] hover:bg-[#C9A35A]/10' : 'min-h-[44px] rounded-full border border-[#F2D98A]/40 px-3.5 text-[13px] font-bold text-leaf'}
         >
           Start one
-        </button>
+        </button> : null}
       </div>
 
       {anyLive ? (
@@ -136,7 +138,7 @@ export const LiveHuddles: React.FC<{ tone?: 'dark' | 'light' }> = ({ tone = 'dar
           ) : null}
         </ul>
       ) : (
-        <p className={`mt-1.5 text-sm ${light ? 'text-ink-muted' : 'text-cream/80'}`}>No one is in a Ka Link right now. Start one and others can join from here.</p>
+        <p className={`mt-1.5 text-sm ${light ? 'text-ink-muted' : 'text-cream/80'}`}>{(failed || statusUnavailable) ? 'Live status is temporarily unavailable.' : 'No Ka Links are live right now.'}</p>
       )}
 
       <ModalShell
@@ -150,7 +152,7 @@ export const LiveHuddles: React.FC<{ tone?: 'dark' | 'light' }> = ({ tone = 'dar
           Everyone in the channel sees it’s live and can join from Home or the chat.
         </p>
         <ul className="space-y-2">
-          {channels.map((c) => (
+          {(channels ?? []).map((c) => (
             <li key={c.id}>
               <Link
                 to={huddleRoomPath(c.id, isHuddleChannelLive(status[c.id]) ? 'join' : 'start')}

@@ -47,7 +47,7 @@ const ctaClass =
 
 /** `visitor`: no Canaan News (members only); prayer CTA scrolls to the public wall. */
 /** tone: 'dark' on the evening shell (default), 'light' on PLCC Tribes' ivory Home. */
-export const TodayStories: React.FC<{ visitor?: boolean; tone?: 'dark' | 'light' }> = ({ visitor = false, tone = 'dark' }) => {
+export const TodayStories: React.FC<{ visitor?: boolean; tone?: 'dark' | 'light'; actions?: React.ReactNode }> = ({ visitor = false, tone = 'dark', actions }) => {
   const labelTone = tone === 'light' ? 'text-[#12231c]' : 'text-cream';
   const discTone = tone === 'light' ? 'bg-[#12301f]' : 'bg-wine';
   const navigate = useNavigate();
@@ -239,6 +239,52 @@ export const TodayStories: React.FC<{ visitor?: boolean; tone?: 'dark' | 'light'
 
   return (
     <section aria-labelledby="today-at-awc-title">
+      {actions ? (
+        <>
+          <h2 id="today-at-awc-title" className="mb-3 font-display text-xl font-bold text-burgundy">Quick Actions</h2>
+          <ul className="grid grid-cols-4 gap-2">
+            <li>
+              <button type="button" className="tribes-quick-action" onClick={() => openStory(stories[0])}>
+                <BookOpenText aria-hidden /> Verse
+              </button>
+            </li>
+            <li>
+              <Link to="/bible" className="tribes-quick-action" onFocus={prefetchBibleChunk} onTouchStart={prefetchBibleChunk}>
+                <BookMarked aria-hidden /> Bible
+              </Link>
+            </li>
+            <li>
+              <button type="button" className="tribes-quick-action" onClick={() => {
+                const story = stories.find((item) => item.id === 'news');
+                if (story) openStory(story);
+                else goToHomeSection(location.pathname, navigate, 'vault-news');
+              }}>
+                <Newspaper aria-hidden /> Canaan News
+              </button>
+            </li>
+            <li>
+              <Link to="/prayer" className="tribes-quick-action"><HandHeart aria-hidden /> Prayer</Link>
+            </li>
+            {actions}
+          </ul>
+          {stories.some((story) => story.id === 'holiday' || story.id === 'praise' || story.id === 'prayer') ? (
+            <ul className="mt-2 grid grid-cols-4 gap-2" aria-label="Church stories">
+              {stories.filter((story) => story.id === 'holiday' || story.id === 'praise' || story.id === 'prayer').map((story) => {
+                const Icon = story.icon;
+                return (
+                  <li key={story.id}>
+                    <button type="button" className="tribes-quick-action" onClick={() => openStory(story)}
+                      data-unseen={isUnseen(seen, story.id, story.stamp) || undefined}>
+                      <Icon aria-hidden /> {story.id === 'prayer' ? 'Prayer stories' : story.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </>
+      ) : (
+        <>
       <h2 id="today-at-awc-title" className={`mx-6 mb-2.5 text-[15px] font-bold ${tone === 'light' ? 'text-[#12231c]' : 'text-cream/90'}`}>
         Today at PLCC
       </h2>
@@ -268,6 +314,8 @@ export const TodayStories: React.FC<{ visitor?: boolean; tone?: 'dark' | 'light'
           );
         })}
       </ul>
+        </>
+      )}
       {open ? (
         <StoryViewer
           title={open.label}

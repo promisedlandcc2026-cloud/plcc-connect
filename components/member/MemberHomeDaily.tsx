@@ -1,6 +1,7 @@
+import { FeatureImage } from '../ui/FeatureImage';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { fetchDailyWeek, localToday, type DailyDay } from '../../lib/dailyClient';
 
 /** Home: today's devotional at a glance — opens the Daily page. */
@@ -18,23 +19,20 @@ export const MemberHomeDaily: React.FC = () => {
     };
   }, []);
 
+  const words = day ? [day.body, day.verseText, day.question, day.prayer].filter(Boolean).join(' ').trim().split(/\s+/).length : 0;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+
   return (
-    <Link
-      to="/daily"
-      className="group flex items-center gap-4 rounded-2xl bg-white border border-gray-100 shadow-card px-4 py-4 min-h-[84px] active:scale-[0.99] transition-transform"
-      aria-label={day ? `Today’s devotional: ${day.title}, ${day.ref}. Open Daily.` : 'Open today’s devotional'}
-    >
-      <span className="h-12 w-12 shrink-0 rounded-2xl bg-burgundy text-[#F2D98A] flex items-center justify-center">
-        <BookOpen size={22} aria-hidden />
-      </span>
-      <span className="flex-1 min-w-0">
-        <span className="block text-xs font-black uppercase tracking-[0.18em] text-gold-ink">Today’s devotional</span>
-        <span className="block font-display text-[19px] leading-tight font-bold text-ink truncate">
-          {day ? day.title : 'Start the day in the Word'}
+    <Link to="/daily" className="group block overflow-hidden rounded-[24px] border border-gold-light bg-white shadow-card focus-visible:ring-2 focus-visible:ring-burgundy">
+      <FeatureImage src="/images/daily-hero.webp" />
+      <div className="p-4">
+        <p className="text-xs font-bold uppercase tracking-widest text-gold-ink">Today’s devotional</p>
+        <h2 className="mt-1 break-words font-display text-2xl font-bold leading-tight text-burgundy">{day?.title || 'Daily devotional'}</h2>
+        {day ? <p className="mt-1 text-sm text-ink-muted">{day.ref} · {minutes} min read</p> : null}
+        <span className="mt-3 inline-flex min-h-[44px] items-center gap-2 font-bold text-burgundy group-hover:underline">
+          Read devotional <ArrowRight size={17} aria-hidden />
         </span>
-        <span className="block text-sm text-ink-muted truncate">{day ? `${day.ref} · About 4 minutes` : 'A short reading, a reflection, and a prayer'}</span>
-      </span>
-      <ChevronRight size={22} className="text-ink-soft shrink-0" aria-hidden />
+      </div>
     </Link>
   );
 };

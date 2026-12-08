@@ -1,3 +1,4 @@
+import { FeatureImage } from '../ui/FeatureImage';
 import React, { useEffect, useState } from 'react';
 import { AnnouncementDetailModule } from '../AnnouncementDetailModule';
 import { MemberHomeSection } from './MemberHomeSection';
@@ -19,7 +20,16 @@ export const MemberHomeAnnouncements: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      setItems(await fetchMemberHomeAnnouncements({ limit: 3 }));
+      const announcements = await fetchMemberHomeAnnouncements({ limit: 12 });
+      const now = new Date();
+      const today = new Date(now);
+      today.setHours(0, 0, 0, 0);
+      setItems(announcements.filter(({ raw }) => {
+        const eventDate = typeof raw.event_date === 'string' ? raw.event_date : '';
+        const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(eventDate);
+        const end = Date.parse(dateOnly ? `${eventDate}T00:00:00` : eventDate);
+        return !Number.isFinite(end) || end >= (dateOnly ? today : now).getTime();
+      }).slice(0, 3));
     } catch {
       setError('Could not load announcements.');
       setItems([]);
@@ -55,19 +65,14 @@ export const MemberHomeAnnouncements: React.FC = () => {
                     imageUrl: item.imageUrl || undefined,
                   })
                 }
-                className="w-full text-left rounded-2xl border border-gray-100 bg-white p-4 shadow-sm active:scale-[0.99] transition-transform"
+                className="w-full overflow-hidden rounded-2xl border border-gold-light bg-white text-left shadow-card"
               >
-                {item.dateLabel ? (
-                  <p className="text-xs font-semibold text-ink-muted mb-1">
-                    {item.dateLabel}
-                  </p>
-                ) : null}
-                <p className="text-sm font-bold text-[#1A1A1A]">{item.title}</p>
-                {item.summary ? (
-                  <p className="mt-1 text-xs text-gray-500 leading-relaxed">
-                    {truncateText(item.summary, 120)}
-                  </p>
-                ) : null}
+                {item.imageUrl ? <FeatureImage src={item.imageUrl} /> : null}
+                <div className="p-4">
+                  {item.dateLabel ? <p className="mb-1 text-xs font-semibold text-ink-muted">{item.dateLabel}</p> : null}
+                  <p className="break-words font-display text-xl font-bold text-burgundy">{item.title}</p>
+                  {item.summary ? <p className="mt-1 break-words text-sm leading-relaxed text-ink-muted">{truncateText(item.summary, 120)}</p> : null}
+                </div>
               </button>
             </li>
           ))}

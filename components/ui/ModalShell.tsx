@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -24,12 +24,41 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   icon,
   children,
 }) => {
+  const titleId = useId();
+  const dialog = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
   useEffect(() => {
     if (!isOpen) return;
-    const prev = document.body.style.overflow;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    dialog.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close.current();
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from<HTMLElement>(dialog.current?.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+      ) ?? []).filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      const active = document.activeElement;
+      if (!first || !last) {
+        event.preventDefault();
+      } else if (!focusable.includes(active as HTMLElement) || active === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
     };
   }, [isOpen]);
 
@@ -37,18 +66,20 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
       role="presentation"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-shell-title"
-        className="bg-eggshell w-full max-w-[420px] rounded-[28px] overflow-hidden shadow-2xl flex flex-col max-h-[min(82vh,720px)]"
+        aria-labelledby={titleId}
+        ref={dialog}
+        tabIndex={-1}
+        className="bg-eggshell w-full max-w-[420px] rounded-[28px] overflow-hidden shadow-2xl flex flex-col max-h-[min(82dvh,720px)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 pt-5 pb-4 bg-[#1A1A1A] text-white relative shrink-0">
+        <div className="px-5 pt-5 pb-4 bg-burgundy text-white relative shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -60,7 +91,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
           <div className="pr-12 flex items-start gap-3">
             {icon ? <div className="shrink-0">{icon}</div> : null}
             <div className="min-w-0 pt-0.5">
-              <h2 id="modal-shell-title" className="text-xl font-bold leading-tight">
+              <h2 id={titleId} className="text-xl font-bold leading-tight">
                 {title}
               </h2>
               {subtitle ? (

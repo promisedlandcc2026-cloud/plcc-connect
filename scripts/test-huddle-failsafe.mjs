@@ -272,11 +272,12 @@ describe('Ka Link screen wiring', () => {
     assert.match(daily, /setLocalAudio\(false\)/);
   });
 
-  it('database badge stays live and explains Ka Links during an outage', () => {
+  it('database health refresh is scoped to authorized news management', () => {
     const src = read('components/member/MemberHomeVaultNews.tsx');
     assert.match(src, /Database healthy/);
     assert.match(src, /setInterval\(recheck/);
     assert.match(src, /visibilitychange/);
-    assert.match(src, /Live Ka Links still open/);
+    assert.match(src, /if \(!canPost \|\| !managementOpen\) return/);
+    assert.match(src, /canPost && managementOpen \? \(\s*<ModalShell[\s\S]*Database healthy/);
   });
 });

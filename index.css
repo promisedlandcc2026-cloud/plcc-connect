@@ -3,21 +3,21 @@
 @tailwind utilities;
 
 :root {
-  --awc-burgundy: #1d372c;
-  --awc-gold: #C9A35A;
-  --awc-eggshell: #F7F1E5;
+  --awc-burgundy: #063B2B;
+  --awc-gold: #D4A63C;
+  --awc-eggshell: #F8F5EE;
   /* Sanctuary redesign — evening grounds, gold-leaf light, cream pages. */
   --awc-wine-night: #0e1512;
   --awc-wine: #0d1914;
   --awc-leaf: #E4C36A;
   --awc-leaf-soft: #F2D98A;
-  --awc-cream: #F7F1E5;
+  --awc-cream: #F8F5EE;
 }
 
 body {
-  @apply text-[#1A1A1A] antialiased;
+  @apply text-ink antialiased;
   /* Outer frame around the 500px app column on desktop (PLCC forest). */
-  background-color: #011a0f;
+  background-color: #eeeae0;
 }
 
 /*
@@ -375,11 +375,88 @@ html[data-season='dry'] {
 }
 
 .awc-dock {
-  background: rgba(2, 33, 19, 0.97);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  backdrop-filter: blur(14px) saturate(130%);
-  border-top: 1px solid rgba(217, 180, 94, 0.55);
-  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.35);
+  background: #fff;
+  border-top: 1px solid #e7dfcd;
+  box-shadow: 0 -6px 22px rgb(6 59 43 / 8%);
+}
+
+.awc-dock-tab {
+  color: var(--awc-burgundy);
+  border-radius: 15px;
+}
+
+.awc-dock-tab[aria-current], .awc-dock-tab[aria-expanded="true"] {
+  background: var(--awc-burgundy);
+  color: #fff;
+}
+
+.awc-dock-tab[aria-current] svg, .awc-dock-tab[aria-expanded="true"] svg {
+  color: var(--awc-gold);
+}
+
+.tribes-quick-action {
+  position: relative;
+  display: flex;
+  min-height: 72px;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 3px;
+  border: 1px solid #eae2d2;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--awc-burgundy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.tribes-quick-action > svg {
+  box-sizing: content-box;
+  width: 19px;
+  height: 19px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #F3E7C8;
+  color: #7a5c0f;
+}
+
+.tribes-quick-action[data-unseen="true"]::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--awc-gold);
+}
+
+.tribes-member-hero .tribes-sky-img {
+  object-position: 68% center;
+}
+
+.tribes-member-hero::after {
+  inset: 0;
+  height: auto;
+  background: linear-gradient(90deg, rgb(4 29 20 / 93%), rgb(4 29 20 / 65%) 55%, rgb(4 29 20 / 12%));
+}
+
+.tribes-member-header a, .tribes-member-header button {
+  color: var(--awc-burgundy);
+  background-color: #F3E7C8;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.tribes-member-header a:focus-visible, .tribes-member-header button:focus-visible,
+.tribes-quick-action:focus-visible {
+  outline: 2px solid var(--awc-burgundy);
+  outline-offset: 2px;
 }
 
 /* Welcome page "Slide to begin" */
@@ -425,15 +502,15 @@ html[data-season='dry'] {
    Forest green, warm gold and ivory. Patterns are pure CSS (no image
    download), which matters on mobile data. */
 .tribes-page {
-  background: #022716;
+  background: var(--awc-eggshell);
 }
 @media (max-width: 1023px) {
-  html.tribes-forest .chat-home-surface .chat-channel-row { background: #fff; border-color: #dce6dd; box-shadow: 0 2px 8px rgba(20, 54, 33, .07); }
-  html.tribes-forest .chat-home-surface .chat-channel-row > div:first-child { background: #e8f0e9; color: #1a4932; }
+  .chat-home-surface .chat-channel-row { background: #fff; border-color: #dce6dd; box-shadow: 0 2px 8px rgba(20, 54, 33, .07); }
+  .chat-home-surface .chat-channel-row > div:first-child { background: #e8f0e9; color: #1a4932; }
 }
-html.tribes-forest .chat-conversation .chat-composer { background: #fff; border: 1px solid #d6dfd6; box-shadow: 0 3px 14px rgba(16, 44, 28, .06); }
-html.tribes-forest .chat-conversation .chat-composer-input { background: #fff; border-color: transparent; color: #172d22; }
-html.tribes-forest .chat-conversation .chat-composer-input::placeholder { color: #697c70; opacity: 1; }
+.chat-conversation .chat-composer { background: #fff; border: 1px solid #d6dfd6; box-shadow: 0 3px 14px rgba(16, 44, 28, .06); }
+.chat-conversation .chat-composer-input { background: #fff; border-color: transparent; color: #172d22; }
+.chat-conversation .chat-composer-input::placeholder { color: #697c70; opacity: 1; }
 .tribes-bar {
   background: #022716;
   box-shadow: inset 0 -1px 0 rgba(217, 180, 94, 0.4);
@@ -469,7 +546,7 @@ html.tribes-forest .chat-conversation .chat-composer-input::placeholder { color:
 .tribes-home {
   position: relative;
   min-height: 100vh;
-  background: #022716;
+  background: var(--awc-eggshell);
 }
 /* Seasonal falling effect (when staff turn it on) drifts over the woven greeting only;
    the colour wash is left out so the PLCC artwork keeps its colours. */
@@ -489,76 +566,12 @@ html.tribes-forest .chat-conversation .chat-composer-input::placeholder { color:
 }
 .tribes-home .awc-ticket__top,
 .tribes-home .awc-ticket__bottom {
-  background: #F7EFDD;
+  background: white;
 }
 
-/* ══ PLCC Tribes — Forest, Ivory & Gold (Nov 21 2026 overhaul) ═════════════
-   Deep forest ground (#022716, matched to the sky artwork), ivory paper
-   "ticket" cards with a fine gold inner frame, gold actions, Fraunces
-   headings. One layer on html.tribes-forest so every page follows.
-
-   Cards (white / ivory surfaces) keep their dark ink. Text that sits straight
-   on the forest ground turns ivory, and forest buttons on the ground turn
-   gold — the :not(card *) guards keep both rules out of cards.          */
-html.tribes-forest { color-scheme: light; }
-
-/* Ground */
-html.tribes-forest .bg-eggshell,
-html.tribes-forest .bg-cream,
-html.tribes-forest .bg-gold-cream,
-html.tribes-forest .bg-\[\#F7F1E5\],
-html.tribes-forest .bg-\[\#f6f1e6\],
-html.tribes-forest .bg-\[\#f6f0e2\],
-html.tribes-forest .bg-\[\#faf7f5\] { background-color: #022716; }
-html.tribes-forest .bg-eggshell\/95 { background-color: rgba(2, 39, 22, 0.95); }
-
-/* Translucent white panels (loading boxes, skeletons) read as a soft lift on forest. */
-html.tribes-forest .bg-white\/50,
-html.tribes-forest .bg-white\/60,
-html.tribes-forest .bg-white\/70,
-html.tribes-forest .bg-white\/80 { background-color: rgba(247, 239, 221, 0.06); border-color: rgba(217, 180, 94, 0.3); }
-
-/* Inside a card, the old ivory "eggshell" stays a light inset (not forest). */
-html.tribes-forest :is(.bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .tribes-ticket, .awc-ticket, .pr-bible, [role='dialog']) :is(.bg-eggshell, .bg-cream, .bg-gold-cream) { background-color: #EFE5CF; }
-
-/* Paper cards */
-html.tribes-forest .bg-white,
-html.tribes-forest .bg-\[\#FBF7EE\],
-html.tribes-forest .bg-\[\#FDF9EF\],
-html.tribes-forest .bg-\[\#fffcf4\],
-html.tribes-forest .bg-\[\#FFFCF4\] { background-color: #F7EFDD; }
-html.tribes-forest .bg-white.shadow-card,
-html.tribes-forest .bg-white.shadow-sm { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 10px 24px rgba(0, 0, 0, 0.28); }
-html.tribes-forest .shadow-card { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28); }
-
-/* Ivory text where it sits on the forest ground (not inside a card). */
-html.tribes-forest :is(.text-ink, .text-black, .text-burgundy, .text-burgundy-dark, .text-gray-900, .text-gray-800, .text-gray-700, .text-\[\#1A1A1A\], .text-\[\#1a1a1a\], .text-\[\#12231c\], .text-\[\#12301f\], .text-\[\#1d372c\], .text-\[\#0d1a14\]):not(:is(.bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .bg-\[\#FFFCF4\], .bg-gold-light, .bg-gray-50, .bg-gray-100, .bg-amber-50, .bg-red-50, .bg-emerald-50, .bg-blue-50, .bg-\[\#F3EBD8\], .bg-\[\#F3E2B3\], .bg-gold, .bg-leaf, .bg-\[\#C9A35A\], .bg-\[\#E4C36A\], .tribes-ticket, .tribes-verse-frame, .tribes-gold-btn, .awc-ticket) *):not(:is(.tribes-gold-btn, .bg-gold, .bg-leaf, .bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .bg-gold-light, .bg-gray-50, .bg-gray-100, .bg-amber-50, .bg-red-50, .bg-emerald-50, .bg-\[\#F3E2B3\], .bg-\[\#E4C36A\], .bg-\[\#C9A35A\])) { color: #F4ECDB; }
-html.tribes-forest :is(.text-ink-muted, .text-ink-soft, .text-gray-600, .text-gray-500, .text-\[\#4B5563\], .text-\[\#5A606C\], .text-\[\#5B6658\], .text-\[\#636A77\], .text-\[\#4a5a52\]):not(:is(.bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .bg-\[\#FFFCF4\], .bg-gold-light, .bg-gray-50, .bg-gray-100, .bg-amber-50, .bg-red-50, .bg-emerald-50, .bg-blue-50, .bg-\[\#F3EBD8\], .tribes-ticket, .tribes-verse-frame, .awc-ticket) *):not(:is(.tribes-gold-btn, .bg-gold, .bg-leaf, .bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .bg-gold-light, .bg-gray-50, .bg-gray-100, .bg-amber-50, .bg-red-50, .bg-emerald-50, .bg-\[\#F3E2B3\], .bg-\[\#E4C36A\], .bg-\[\#C9A35A\])) { color: rgba(244, 236, 219, 0.78); }
-html.tribes-forest :is(.text-gold-ink, .text-\[\#7A5C0F\], .text-\[\#B8893A\]):not(:is(.bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .bg-gold-light, .bg-gray-50, .bg-gray-100, .bg-amber-50, .tribes-ticket, .tribes-verse-frame, .awc-ticket) *):not(:is(.tribes-gold-btn, .bg-gold, .bg-leaf, .bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .bg-gold-light, .bg-gray-50, .bg-gray-100, .bg-amber-50, .bg-red-50, .bg-emerald-50, .bg-\[\#F3E2B3\], .bg-\[\#E4C36A\], .bg-\[\#C9A35A\])) { color: #E4C36A; }
-
-/* Primary actions straight on the ground: gold. Inside cards they stay forest. */
-html.tribes-forest :is(button, a).bg-burgundy:not(:is(.bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .bg-gray-50, .tribes-ticket, .awc-ticket, [role='dialog']) *) {
-  color: #0E2A1C;
-  background: linear-gradient(180deg, #F6D98A 0%, #E2B95A 55%, #CF9F3E 100%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 8px 18px rgba(0, 0, 0, 0.3);
-}
-html.tribes-forest :is(button, a).bg-burgundy:not(:is(.bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .bg-gray-50, .tribes-ticket, .awc-ticket, [role='dialog']) *) * { color: #0E2A1C; }
-
-/* Lines straight on the ground */
-html.tribes-forest :is([class*="border-gray-"], [class*="border-burgundy"], .border-\[\#E8DCC2\], .border-\[\#E3D6BA\]):not(:is(.bg-white, .bg-\[\#FBF7EE\], .bg-\[\#FDF9EF\], .bg-\[\#fffcf4\], .tribes-ticket, .awc-ticket) *):not(.bg-white) { border-color: rgba(217, 180, 94, 0.32); }
-
-/* Outline icon buttons on the ground (Refresh etc.) */
-html.tribes-forest :is(button, a).bg-white:not(:is(.bg-white, .tribes-ticket, .awc-ticket) *):is(.rounded-full, .rounded-xl, .rounded-2xl):is(.h-11, .h-10, .w-11) {
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(217, 180, 94, 0.55);
-  color: #E4C36A;
-  box-shadow: none;
-}
-
-/* Ticket card: ivory paper, scalloped corners, fine gold inner frame. */
 .tribes-ticket {
   position: relative;
-  background: #F7EFDD;
+  background: white;
   color: #0E2A1C;
   border-radius: 6px;
   --tk: 14px;
@@ -626,4 +639,4 @@ html.tribes-forest :is(button, a).bg-white:not(:is(.bg-white, .tribes-ticket, .a
 }
 
 /* Keep chat composition readable on its warm, light surface. */
-html.tribes-forest .ka-link-chat-surface .bg-eggshell\/95 { background-color: rgba(247, 239, 221, .97); }
+.ka-link-chat-surface .bg-eggshell\/95 { background-color: rgba(247, 239, 221, .97); }

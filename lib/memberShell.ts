@@ -124,6 +124,7 @@ export function shouldShowMemberNav(
   opts: { isApprovedMember: boolean; hasSeenSplash: boolean }
 ): boolean {
   if (isMemberNavPath(pathname)) return true;
+  if (opts.isApprovedMember && (pathname === '/bible' || pathname === '/daily')) return true;
   if (pathname === '/' && opts.hasSeenSplash && opts.isApprovedMember) return true;
   return false;
 }
@@ -137,6 +138,7 @@ export function shouldHidePublicBottomNav(
   if (isFamilyHuddleGuestJoinPath(pathname)) return true;
   if (isInstallGuidePath(pathname)) return true;
   if (isAuthShellPath(pathname)) return true;
+  if (opts.isApprovedMember && (pathname === '/bible' || pathname === '/daily')) return true;
   if (pathname === '/' && opts.hasSeenSplash && opts.isApprovedMember) return true;
   return false;
 }

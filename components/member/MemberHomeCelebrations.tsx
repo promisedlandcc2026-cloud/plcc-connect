@@ -31,18 +31,18 @@ export const MemberHomeCelebrations: React.FC = () => {
         {items.slice(0, 8).map((c) => (
           <li
             key={`${c.directoryId}-${c.occasion}`}
-            className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm"
+            className="flex items-center gap-3 rounded-2xl border border-gold-light bg-[#FFFCF5] p-3 shadow-sm"
           >
             {c.avatarUrl ? (
-              <img src={c.avatarUrl} alt="" className="h-11 w-11 shrink-0 rounded-2xl object-cover" />
+              <img src={c.avatarUrl} alt="" loading="lazy" decoding="async" className="h-11 w-11 shrink-0 rounded-2xl object-cover" />
             ) : (
               <span className="h-11 w-11 shrink-0 rounded-2xl bg-burgundy/5 text-burgundy border border-burgundy/10 flex items-center justify-center text-xs font-black" aria-hidden>
                 {cardInitials(c.displayName)}
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-ink truncate">{c.displayName}</p>
-              <p className="text-xs text-gray-500 truncate">
+              <p className="font-bold text-ink break-words">{c.displayName}</p>
+              <p className="text-xs text-ink-muted">
                 <span aria-hidden>{celebrationEmoji(c)} </span>
                 {celebrationTitle(c)} · <span className={c.daysAway === 0 ? 'font-bold text-burgundy' : ''}>{whenLabel(c.daysAway)}</span>
               </p>
@@ -51,7 +51,7 @@ export const MemberHomeCelebrations: React.FC = () => {
               type="button"
               onClick={() => setOpen(c)}
               aria-label={`Send a blessing to ${c.displayName}`}
-              className="shrink-0 min-h-[44px] rounded-xl bg-burgundy px-3 text-xs font-bold text-white"
+              className="shrink-0 min-h-[44px] rounded-xl bg-gold-light px-3 text-xs font-bold text-burgundy"
             >
               💌 Bless
             </button>

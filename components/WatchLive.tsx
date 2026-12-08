@@ -62,11 +62,11 @@ export const WatchLive: React.FC = () => {
   };
 
   return (
-    <div className="bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/5">
+    <div className="overflow-hidden rounded-3xl border border-gold-light bg-white shadow-card">
       <div className="relative aspect-video bg-gray-900">
         {loading ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/50 bg-gray-900/50 backdrop-blur-sm">
-            <Loader2 className="animate-spin" size={32} />
+            <Loader2 className="motion-safe:animate-spin" size={32} />
             <p className="text-xs font-black uppercase tracking-[0.2em]">Loading video...</p>
           </div>
         ) : isPlaying ? (
@@ -81,7 +81,7 @@ export const WatchLive: React.FC = () => {
             {isLive && (
               <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                  <div className="w-2 h-2 rounded-full bg-red-600 motion-safe:animate-pulse" />
                   <span className="text-xs font-bold text-white uppercase tracking-widest">Live</span>
                 </div>
               </div>
@@ -97,7 +97,7 @@ export const WatchLive: React.FC = () => {
             {thumbnailUrl ? (
               <img
                 src={thumbnailUrl}
-                alt="Latest PLCC service video"
+                alt="" loading="lazy" decoding="async"
                 className="w-full h-full object-cover opacity-80 group-hover:opacity-90 transition-opacity"
               />
             ) : (
@@ -105,7 +105,7 @@ export const WatchLive: React.FC = () => {
             )}
             <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors" />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-              <div className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-burgundy border-4 border-gold/40 flex items-center justify-center shadow-2xl group-hover:scale-110 group-active:scale-95 transition-transform">
+              <div className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-burgundy border-4 border-gold/40 flex items-center justify-center shadow-2xl group-hover:scale-110 group-active:scale-95 transition-transform motion-reduce:transition-none">
                 <Play size={28} fill="white" className="text-white ml-1" />
               </div>
               <span className="text-white text-xs font-black uppercase tracking-[0.2em] drop-shadow">

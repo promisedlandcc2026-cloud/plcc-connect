@@ -29,8 +29,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   link,
   className = 'mb-1',
 }) => (
-  <div className={`flex items-center justify-between gap-3 px-0.5 ${className}`}>
-    <h2 id={id} className="text-lg font-bold text-ink flex items-center gap-2 tracking-tight">
+  <div className={`flex items-center justify-between flex-wrap gap-x-3 px-0.5 ${className}`}>
+    <h2 id={id} className="min-w-0 font-display text-xl font-bold text-burgundy flex items-center gap-2 tracking-tight">
       {Icon ? <Icon size={18} className="text-burgundy" aria-hidden /> : null}
       {title}
     </h2>

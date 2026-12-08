@@ -211,7 +211,7 @@ describe('motion and type', () => {
 describe('visitor Home (Sanctuary)', () => {
   it('visitor hero (PLCC Tribes): woven welcome, a Plan-a-visit ticket and stories without Canaan News', () => {
     const hero = read('components/home/HomeHero.tsx');
-    assert.match(hero, /tribes-bar[\s\S]*<TribesMark[\s\S]*tribes-hero/);
+    assert.match(hero, /tribes-member-header[\s\S]*<TribesMark[\s\S]*tribes-hero/);
     assert.match(hero, /<NextUpTicket next=\{next\} liveUrl=\{liveUrl\} visitor \/>/);
     assert.match(hero, /<TodayStories visitor tone="light" \/>/);
     assert.match(hero, /as="p"/, 'keeps the single sr-only h1');
@@ -244,7 +244,7 @@ describe('Home Live Ka Links', () => {
   });
 
   it('Home shows Live Ka Links; the room asks for a tap before the mic starts', () => {
-    assert.match(read('components/member/MemberHomeHeader.tsx'), /<LiveHuddles \/>/);
+    assert.match(read('components/member/MemberHomeHeader.tsx'), /<LiveHuddles tone="light" \/>/);
     const lh = read('components/sanctuary/LiveHuddles.tsx');
     assert.match(lh, /fetchHuddleStatuses/);
     assert.match(lh, /isDmChannel/);

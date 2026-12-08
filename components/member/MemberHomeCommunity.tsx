@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Pin } from 'lucide-react';
+import { Heart, MessageCircle, Pin, Share2 } from 'lucide-react';
 import { MemberHomeSection } from './MemberHomeSection';
 import { ErrorState, LoadingState } from '../ui/States';
 import { fetchCommunityFeedPage } from '../../lib/communityFeedClient';
@@ -36,6 +36,19 @@ function AuthorAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | n
 export const MemberHomeCommunity: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState('');
+  const share = async (postId: string) => {
+    const url = new URL(`/community/post/${encodeURIComponent(postId)}`, window.location.origin).href;
+    try {
+      if (navigator.share) await navigator.share({ url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setShareStatus('Post link copied.');
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setShareStatus('Could not share this post.');
+    }
+  };
   const [posts, setPosts] = useState<CommunityFeedPost[]>([]);
 
   const load = async () => {
@@ -65,25 +78,24 @@ export const MemberHomeCommunity: React.FC = () => {
 
   return (
     <MemberHomeSection
-      title="From the church family"
-      action={{ to: '/community', label: 'See all' }}
+      id="church-family"
+      title="From the Church Family"
+      action={{ to: '/community', label: 'View All Community' }}
     >
+      <p className="sr-only" role="status">{shareStatus}</p>
       {loading ? <LoadingState message="Loading Community…" /> : null}
       {!loading && error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
       {!loading && !error
         ? posts.map((post) => {
             const reactionTotal = post.reactions.reduce((sum, r) => sum + r.count, 0);
             return (
-              <Link
-                key={post.id}
-                to={`/community/post/${post.id}`}
-                className="block rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden active:scale-[0.99] transition-transform"
-              >
+              <article key={post.id} className="overflow-hidden rounded-2xl border border-gold-light bg-white shadow-card">
+                <Link to={`/community/post/${post.id}`} className="block focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-burgundy">
                 {post.imageUrl ? (
                   <img
                     src={post.imageUrl}
                     alt={post.imageAlt || ''}
-                    className="h-32 w-full object-cover"
+                    loading="lazy" decoding="async" className="aspect-[3/1] w-full object-cover"
                   />
                 ) : null}
                 <div className="p-4 space-y-2">
@@ -95,6 +107,9 @@ export const MemberHomeCommunity: React.FC = () => {
                       </p>
                       <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
                         {post.categoryLabel}
+                        {Number.isFinite(Date.parse(post.createdAt)) ? (
+                          <time dateTime={post.createdAt} className="ml-1 normal-case tracking-normal">· {new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time>
+                        ) : null}
                       </p>
                     </div>
                     {post.pinned ? (
@@ -107,15 +122,14 @@ export const MemberHomeCommunity: React.FC = () => {
                   <p className="text-sm text-gray-700 leading-relaxed">
                     {truncateText(formatFeedContentForDisplay(post.content), 160)}
                   </p>
-                  <div className="flex items-center gap-3 text-xs text-gray-500">
-                    {reactionTotal > 0 ? <span>{reactionTotal} reactions</span> : null}
-                    <span className="inline-flex items-center gap-1">
-                      <MessageCircle size={12} aria-hidden />
-                      {post.commentCount}
-                    </span>
-                  </div>
                 </div>
-              </Link>
+                </Link>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-gold-light px-4 text-xs font-semibold text-burgundy">
+                  <Link to={`/community/post/${post.id}`} className="inline-flex min-h-[44px] items-center gap-1"><Heart size={15} aria-hidden /> {reactionTotal} reactions</Link>
+                  <Link to={`/community/post/${post.id}`} className="inline-flex min-h-[44px] items-center gap-1"><MessageCircle size={15} aria-hidden /> {post.commentCount} comments</Link>
+                  <button type="button" onClick={() => void share(post.id)} className="inline-flex min-h-[44px] items-center gap-1"><Share2 size={15} aria-hidden /> Share</button>
+                </div>
+              </article>
             );
           })
         : null}

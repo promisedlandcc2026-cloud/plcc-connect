@@ -3,8 +3,9 @@
  * countdown ring, a tear line, "I'll be there" and Directions.
  * "I'll be there" saves to attendance_plans (see lib/attendancePlanClient).
  */
+import { FeatureImage } from '../ui/FeatureImage';
 import React, { useEffect, useState } from 'react';
-import { Check, MapPinned, Navigation, PlayCircle } from 'lucide-react';
+import { Check, MapPinned, Navigation, PlayCircle, Video } from 'lucide-react';
 import { CHURCH_INFO } from '../../data';
 import { formatEventDateShort, formatEventTime } from '../../lib/memberHomeEvents';
 import { formatServiceWhen } from '../../lib/nextService';
@@ -15,6 +16,8 @@ import { useNow } from '../../lib/useNow';
 import { EventDetailModule } from '../EventDetailModule';
 import { PlanVisitModule } from '../PlanVisitModule';
 import { CountdownRing } from './CountdownRing';
+import { isRsvpClosed } from '../../lib/holidayRsvps';
+import { Link } from 'react-router-dom';
 import type { ChurchEvent } from '../../types';
 
 type Props = {
@@ -57,8 +60,14 @@ export const NextUpTicket: React.FC<Props> = ({ next, liveUrl, visitor = false }
     next.kind === 'event'
       ? `${formatEventDateShort(next.event.starts_at, next.event.date)} · ${formatEventTime(next.event.starts_at, next.event.time)}`
       : formatServiceWhen(startsAt, now);
-  const where = next.kind === 'event' && next.event.location ? next.event.location : CHURCH_INFO.address.split(',')[0];
+  const event = next.kind === 'event' ? next.event : null;
+  const online = /^(online|virtual|ka[ -]?link|zoom|google meet|microsoft teams)\b|^https?:/i.test(event?.location?.trim() ?? '') ||
+    /^(online|virtual)$/i.test(event?.type?.trim() ?? '');
+  const kaLink = /ka[ -]?link|kalink\.plccone\.org/i.test(event?.location ?? '');
+  const where = online ? (kaLink ? 'Online · Ka Link' : event?.location || 'Online') : event?.location || CHURCH_INFO.address.split(',')[0];
   const label = liveUrl ? 'Live now' : countdown.started ? 'Happening now' : 'Next up';
+  const hasOfficialRsvp = Boolean(event?.rsvp_enabled && event.rsvp_url);
+  const rsvpClosed = hasOfficialRsvp && isRsvpClosed(event?.rsvp_close_at);
   const going = Boolean(plan?.going);
 
   const toggle = async () => {
@@ -85,7 +94,8 @@ export const NextUpTicket: React.FC<Props> = ({ next, liveUrl, visitor = false }
 
   return (
     <>
-      <section aria-labelledby="next-up-title" className="awc-ticket">
+      <section aria-labelledby="next-up-title" className="awc-ticket overflow-hidden rounded-[24px] border border-gold-light bg-white">
+        {event?.image_url ? <FeatureImage src={event.image_url} /> : null}
         <div className="awc-ticket__top flex items-start justify-between gap-3 px-5 pt-[18px] pb-3.5">
           <button
             type="button"
@@ -98,11 +108,12 @@ export const NextUpTicket: React.FC<Props> = ({ next, liveUrl, visitor = false }
             >
               {label}
             </span>
-            <h2 id="next-up-title" className="mt-1 font-display text-[26px] leading-[1.1] font-bold text-ink">
+            <h2 id="next-up-title" className="mt-1 font-display text-[26px] break-words leading-[1.1] font-bold text-burgundy">
               {title}
             </h2>
             <span className="mt-1.5 block text-sm font-semibold text-[#3B3F47]">{when}</span>
-            <span className="mt-0.5 block text-sm text-[#5A606C]">{where}</span>
+            <span className="mt-0.5 block break-words text-sm text-ink-muted">{where}</span>
+            {hasOfficialRsvp ? <span className="mt-2 block text-xs font-semibold text-gold-ink">{rsvpClosed ? "RSVP closed" : "RSVP open"}</span> : null}
           </button>
           <CountdownRing countdown={countdown} />
         </div>
@@ -147,14 +158,21 @@ export const NextUpTicket: React.FC<Props> = ({ next, liveUrl, visitor = false }
               )}
             </button>
           )}
-          <a
-            href={directionsUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[48px] rounded-2xl border-[1.5px] border-burgundy/25 text-burgundy text-[15px] font-bold inline-flex items-center justify-center gap-1.5"
-          >
-            <Navigation size={16} aria-hidden /> Directions
-          </a>
+          {online ? (
+            kaLink && countdown.started && !visitor ? (
+              <Link to="/community/chat" className="min-h-[48px] rounded-2xl border border-burgundy/25 px-2 text-center text-sm font-bold text-burgundy inline-flex items-center justify-center gap-1.5">
+                <Video size={16} aria-hidden /> Open Ka Link
+              </Link>
+            ) : (
+              <button type="button" onClick={() => setSelected(event)} className="min-h-[48px] rounded-2xl border border-burgundy/25 px-2 text-center text-sm font-bold text-burgundy">Meeting details</button>
+            )
+          ) : (
+            <a href={directionsUrl(event?.location && !/^church grounds$/i.test(event.location) ? event.location : undefined)} target="_blank" rel="noopener noreferrer"
+              className="min-h-[48px] rounded-2xl border border-burgundy/25 px-2 text-center text-sm font-bold text-burgundy inline-flex items-center justify-center gap-1.5">
+              <Navigation size={16} aria-hidden /> Directions
+            </a>
+          )}
+
         </div>
         <p className="sr-only" role="status" aria-live="polite">
           {going ? `You’re going to ${title}.` : ''}

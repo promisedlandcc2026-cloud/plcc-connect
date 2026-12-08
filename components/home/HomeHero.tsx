@@ -117,11 +117,11 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ variant = 'public' }) => {
   return (
     <header>
       <h1 className="sr-only">Tribes — Promised Land Christian Center</h1>
-      <div className="tribes-bar flex items-center gap-2 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
+      <div className="tribes-member-header flex items-center gap-2 border-b border-gold-light bg-white px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
         <div className="flex min-w-0 flex-1 items-center gap-2.5 min-[360px]:gap-3">
           <TribesMark className="h-9 w-auto shrink-0 text-[#E4C36A] min-[360px]:h-10" />
           <span aria-hidden className="h-7 w-px shrink-0 bg-[#E4C36A]/45" />
-          <span className="truncate font-display text-[21px] font-semibold leading-none text-[#F6EFDD] min-[360px]:text-[23px]">
+          <span className="truncate font-display text-[21px] font-semibold leading-none text-burgundy min-[360px]:text-[23px]">
             PLCC Tribes
           </span>
         </div>

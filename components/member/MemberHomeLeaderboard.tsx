@@ -10,8 +10,6 @@ import { ScanLine } from 'lucide-react';
 import { fetchLeaderboard, SCAN_IN_ROUTE, type Leaderboard } from '../../lib/checkinPointsClient';
 import { SectionHeader } from '../ui/SectionHeader';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
-
 export const MemberHomeLeaderboard: React.FC = () => {
   const navigate = useNavigate();
   const [board, setBoard] = useState<Leaderboard | null>(null);
@@ -21,7 +19,7 @@ export const MemberHomeLeaderboard: React.FC = () => {
     let alive = true;
     fetchLeaderboard()
       .then((b) => {
-        if (alive) setBoard(b);
+        if (alive && Array.isArray(b.leaders) && b.season) setBoard(b);
       })
       .catch(() => {
         if (alive) setHidden(true);
@@ -48,7 +46,7 @@ export const MemberHomeLeaderboard: React.FC = () => {
           </span>
         }
       />
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gold-light shadow-card overflow-hidden">
         {board.leaders.length === 0 ? (
           <p className="px-4 py-5 text-sm text-gray-600">
             Nobody’s on the board yet this season. Check in at the next gathering and claim the top spot.
@@ -61,8 +59,8 @@ export const MemberHomeLeaderboard: React.FC = () => {
                 className="flex items-center gap-3 px-4 py-2.5"
                 style={l.isMe ? { background: 'var(--season-accent-soft, #fdf6d8)' } : undefined}
               >
-                <span className="w-7 text-center text-base tabular-nums shrink-0" aria-label={`Rank ${l.rank}`}>
-                  {l.rank <= 3 ? MEDALS[l.rank - 1] : <span className="text-sm font-black text-gray-500">{l.rank}</span>}
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-gold-light text-sm font-bold tabular-nums text-burgundy" aria-label={`Rank ${l.rank}`}>
+                  {l.rank}
                 </span>
                 <span className="flex-1 min-w-0 truncate text-sm text-ink font-semibold">
                   {l.name}

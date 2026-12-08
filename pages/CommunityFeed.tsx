@@ -161,7 +161,7 @@ const FeedFilter: React.FC<{ view: FeedView; onChange: (v: FeedView) => void }> 
           aria-pressed={active}
           onClick={() => onChange(value)}
           className={`flex-1 min-h-[44px] rounded-full text-[16px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C36A] ${
-            active ? 'tribes-gold-btn' : 'text-[#F4ECDB] hover:bg-white/5'
+            active ? 'tribes-gold-btn' : 'text-burgundy hover:bg-gold-light/50'
           }`}
         >
           {label}

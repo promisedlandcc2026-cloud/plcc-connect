@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Mail, MessageCircle, Share2, ShieldCheck, Smartphone } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ErrorState, LoadingState } from '../ui/States';
+import { ModalShell } from '../ui/ModalShell';
 import { MemberHomeSection } from './MemberHomeSection';
 import {
   canPostVaultNews,
@@ -34,7 +35,7 @@ function messagesShareHref(item: VaultNewsItem): string {
 export const MemberHomeVaultNews: React.FC = () => {
   const { identity } = useAuth();
   const canPost = canPostVaultNews(identity?.role);
-  const HEALTH_RECHECK_MS = 60_000;
+  const [managementOpen, setManagementOpen] = useState(false);
   const [database, setDatabase] = useState<DatabaseHealth>('checking');
   const [news, setNews] = useState<VaultNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,22 +52,13 @@ export const MemberHomeVaultNews: React.FC = () => {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const [health, list] = await Promise.all([
-      fetchDatabaseHealth(),
-      fetchVaultNews().catch((err: unknown) => {
-        const message =
-          err instanceof Error ? err.message : 'Canaan News is temporarily unavailable. Please try again.';
-        return { error: message as string };
-      }),
-    ]);
-    setDatabase(health);
-    if ('error' in list) {
-      setNews([]);
-      setError(list.error);
-    } else {
+    try {
+      const list = await fetchVaultNews();
       setNews(list.news);
       setNeedsSetup(list.needsSetup);
-      if (list.database === 'unavailable') setDatabase('unavailable');
+    } catch (err) {
+      setNews([]);
+      setError(err instanceof Error ? err.message : 'Canaan News is temporarily unavailable.');
     }
     setLoading(false);
   }, []);
@@ -75,22 +67,26 @@ export const MemberHomeVaultNews: React.FC = () => {
     void load();
   }, [load]);
 
-  // Keep the database badge live while Home is open (members check it before
-  // starting a huddle): every minute, and right away when the app comes back.
   useEffect(() => {
+    if (!canPost || !managementOpen) return;
+    let active = true;
     const recheck = () => {
       if (document.visibilityState !== 'visible') return;
-      void fetchDatabaseHealth().then(setDatabase);
+      void fetchDatabaseHealth().then((health) => {
+        if (active) setDatabase(health);
+      });
     };
-    const timer = window.setInterval(recheck, HEALTH_RECHECK_MS);
+    recheck();
+    const timer = window.setInterval(recheck, 60_000);
     document.addEventListener('visibilitychange', recheck);
     window.addEventListener('online', recheck);
     return () => {
+      active = false;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', recheck);
       window.removeEventListener('online', recheck);
     };
-  }, []);
+  }, [canPost, managementOpen]);
 
   const shareViaMessengers = async (item: VaultNewsItem) => {
     const text = vaultNewsShareText(item);
@@ -114,7 +110,7 @@ export const MemberHomeVaultNews: React.FC = () => {
 
   const onPost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (posting) return;
+    if (!canPost || posting) return;
     setFormError('');
     setPosting(true);
     try {
@@ -122,6 +118,7 @@ export const MemberHomeVaultNews: React.FC = () => {
       setTitle('');
       setBody('');
       setKind('church');
+      setManagementOpen(false);
       setNews((prev) => [item, ...prev]);
     } catch (err: unknown) {
       setFormError(err instanceof Error ? err.message : 'Could not save that news item.');
@@ -130,43 +127,31 @@ export const MemberHomeVaultNews: React.FC = () => {
     }
   };
 
-  const healthy = database === 'healthy';
-
   return (
     <MemberHomeSection
       id="vault-news"
       title="Canaan News"
-      aside={
-        <span
-          role="status"
-          aria-live="polite"
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold shrink-0 ${
-            database === 'checking'
-              ? 'bg-gray-100 text-gray-500'
-              : healthy
-                ? 'bg-emerald-50 text-emerald-800'
-                : 'bg-amber-50 text-amber-900'
-          }`}
-        >
-          <ShieldCheck size={12} aria-hidden />
-          {database === 'checking'
-            ? 'Checking'
-            : healthy
-              ? 'Database healthy'
-              : 'Database unavailable'}
-        </span>
-      }
+      aside={canPost ? (
+        <button type="button" onClick={() => {
+          setDatabase('checking');
+          setManagementOpen(true);
+        }} className="min-h-[44px] rounded-xl bg-gold-light px-3 text-sm font-semibold text-burgundy">
+          Manage News
+        </button>
+      ) : undefined}
     >
-      <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
-        {database === 'unavailable' ? (
-          <p className="px-4 py-3 border-b border-gray-100 bg-amber-50/60 text-sm text-amber-950 leading-relaxed">
-            Live Ka Links still open for anyone who joined one in the last 12 hours, and switch to the
-            backup line if the main line is busy. We’ll update this as soon as the database is back.
+      {canPost && managementOpen ? (
+        <ModalShell isOpen onClose={() => setManagementOpen(false)} title="Manage Canaan News">
+          <p role="status" className="flex items-center gap-2 rounded-xl bg-eggshell px-3 py-2 text-sm text-ink-muted">
+            <ShieldCheck size={16} aria-hidden />
+            {database === 'checking' ? 'Checking database health…' : database === 'healthy' ? 'Database healthy' : 'Database unavailable'}
           </p>
-        ) : null}
-
-        {canPost ? (
-          <form onSubmit={(e) => void onPost(e)} className="px-4 py-4 border-b border-gray-100 space-y-3">
+          {database === 'unavailable' ? (
+            <p className="mt-2 text-sm text-ink-muted">
+              Eligible recent participants can still reconnect to a Ka Link through its backup connection.
+            </p>
+          ) : null}
+          <form onSubmit={(e) => void onPost(e)} className="pt-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label className="sm:col-span-2 block">
                 <span className="text-xs font-black uppercase tracking-widest text-gray-500">Title</span>
@@ -219,9 +204,10 @@ export const MemberHomeVaultNews: React.FC = () => {
               {posting ? 'Posting…' : 'Post news'}
             </button>
           </form>
-        ) : null}
+        </ModalShell>
+      ) : null}
 
-        <div className="divide-y divide-gray-100">
+      <div className="space-y-3">
           {loading ? <div className="p-4"><LoadingState message="Loading news…" /></div> : null}
           {!loading && error ? <div className="p-4"><ErrorState message={error} onRetry={() => void load()} /></div> : null}
           {!loading && !error && news.length === 0 ? (
@@ -229,7 +215,7 @@ export const MemberHomeVaultNews: React.FC = () => {
           ) : null}
           {!loading && !error
             ? news.map((item) => (
-                <article key={item.id} className="px-4 py-4">
+                <article key={item.id} className="rounded-2xl border border-gold-light bg-white p-4 shadow-card">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="text-xs font-black uppercase tracking-wider text-burgundy/70">
                       {VAULT_NEWS_KIND_LABEL[item.kind] || 'Church'}
@@ -238,8 +224,8 @@ export const MemberHomeVaultNews: React.FC = () => {
                       {formatVaultNewsWhen(item.created_at)}
                     </span>
                   </div>
-                  <h3 className="text-sm font-black text-[#1A1A1A] tracking-tight">{item.title}</h3>
-                  <p className="mt-1 text-sm text-gray-600 font-medium leading-relaxed whitespace-pre-wrap">
+                  <h3 className="break-words font-display text-xl font-bold text-burgundy">{item.title}</h3>
+                  <p className="mt-1 text-sm text-gray-600 font-medium leading-relaxed whitespace-pre-wrap break-words">
                     {item.body}
                   </p>
                   <p className="mt-2 text-xs font-bold text-gray-500">
@@ -253,7 +239,7 @@ export const MemberHomeVaultNews: React.FC = () => {
                         setShareNote('');
                         setShareOpenId((current) => (current === item.id ? null : item.id));
                       }}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-gray-200 text-xs font-black uppercase tracking-widest text-[#1A1A1A]"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl border border-gray-200 text-xs font-black uppercase tracking-widest text-[#1A1A1A]"
                       aria-expanded={shareOpenId === item.id}
                     >
                       <Share2 size={14} aria-hidden />
@@ -263,7 +249,7 @@ export const MemberHomeVaultNews: React.FC = () => {
                       <>
                         <a
                           href={emailShareHref(item)}
-                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-burgundy text-white text-xs font-black uppercase tracking-widest"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl bg-burgundy text-white text-xs font-black uppercase tracking-widest"
                         >
                           <Mail size={14} aria-hidden />
                           Email
@@ -272,7 +258,7 @@ export const MemberHomeVaultNews: React.FC = () => {
                           href={whatsappShareHref(item)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[#128C7E] text-white text-xs font-black uppercase tracking-widest"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl bg-[#128C7E] text-white text-xs font-black uppercase tracking-widest"
                         >
                           <MessageCircle size={14} aria-hidden />
                           WhatsApp
@@ -280,7 +266,7 @@ export const MemberHomeVaultNews: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void shareViaMessengers(item)}
-                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-gold text-burgundy text-xs font-black uppercase tracking-widest"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl bg-gold text-burgundy text-xs font-black uppercase tracking-widest"
                         >
                           <Smartphone size={14} aria-hidden />
                           Messengers
@@ -294,7 +280,6 @@ export const MemberHomeVaultNews: React.FC = () => {
                 </article>
               ))
             : null}
-        </div>
       </div>
     </MemberHomeSection>
   );

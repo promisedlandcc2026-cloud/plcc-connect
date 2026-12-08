@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAutoHideDock } from '../../lib/dockAutoHide';
 import { useNavigate } from 'react-router-dom';
 import { Bookmark, ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ErrorState, SkeletonRows } from '../ui/States';
@@ -58,7 +57,6 @@ export const BibleReader: React.FC<Props> = ({ prefs, translation, translations,
   const topRef = useRef<HTMLDivElement>(null);
   const canListen = speechSupported() && translation === 'kjv';
   // Bottom menu tucks away while reading (scroll down) and returns on scroll up.
-  const dockHidden = useAutoHideDock(selected.size === 0);
 
   useEffect(() => onMarksChange(() => setMarks(getMarks())), []);
 
@@ -216,16 +214,16 @@ export const BibleReader: React.FC<Props> = ({ prefs, translation, translations,
   const currentLanguage = translations.find((t) => t.id === translation)?.language ?? 'eng';
   const languages = translations.filter((t, i, all) => all.findIndex((v) => v.language === t.language) === i);
   // PLCC Bible look: deep-green pickers with cream text, gold accents.
-  const selectClass = 'w-full h-12 cursor-pointer appearance-none rounded-2xl bg-[#1d372c] pl-3.5 pr-9 text-[15px] font-semibold text-[#fbf7ee] border border-[#E4C36A]/45 shadow-[0_4px_12px_rgba(18,36,28,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold [&>option]:text-[#16251f]';
-  const iconBtn = 'h-11 rounded-full bg-white/10 border border-white/20 text-[#fbf7ee] inline-flex items-center justify-center active:bg-white/20';
+  const selectClass = 'w-full h-12 cursor-pointer appearance-none rounded-2xl bg-burgundy pl-3.5 pr-9 text-[15px] font-semibold text-[#fbf7ee] border border-[#E4C36A]/45 shadow-[0_4px_12px_rgba(18,36,28,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold [&>option]:text-[#16251f]';
+  const iconBtn = 'h-11 rounded-full bg-gold-light text-burgundy inline-flex items-center justify-center active:bg-gold-light/80';
 
   return (
     <>
       <div ref={topRef} className="scroll-mt-4">
-        <div className="-mx-5 -mt-6 mb-4 flex items-center justify-between gap-3 rounded-b-[24px] bg-gradient-to-b from-[#12241c] to-[#1d372c] px-4 py-3 text-[#fbf7ee] shadow-[0_8px_20px_rgba(18,36,28,0.25)]">
-          <button type="button" onClick={onBack} className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-bold text-[#fbf7ee]">
-            <span className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-white/10"><ChevronLeft size={20} aria-hidden /></span>
-            <span className="leading-tight"><span className="block font-display text-[19px]">{book.name} {book.chapters > 1 ? prefs.chapter : ''}</span><span className="block text-[12px] font-semibold text-[#f3d27a]">Bible tools</span></span>
+        <div className="-mx-5 -mt-6 mb-4 flex items-center justify-between gap-3 rounded-b-[24px] border-b border-gold-light bg-white px-4 py-3 text-burgundy shadow-card">
+          <button type="button" onClick={onBack} className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-bold text-burgundy">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-eggshell"><ChevronLeft size={20} aria-hidden /></span>
+            <span className="leading-tight"><span className="block font-display text-[19px]">{book.name} {book.chapters > 1 ? prefs.chapter : ''}</span><span className="block text-[12px] font-semibold text-gold-ink">Bible tools</span></span>
           </button>
           <div className="relative">
             <button type="button" onClick={() => setSizeOpen((o) => !o)} aria-expanded={sizeOpen} aria-label="Text size" className={`${iconBtn} w-11 font-display text-[15px] font-bold`}>Aa</button>
@@ -274,7 +272,7 @@ export const BibleReader: React.FC<Props> = ({ prefs, translation, translations,
             {([['side', 'Side by side'], ['under', 'Under each verse']] as const).map(([value, label]) => (
               <button key={value} type="button" aria-pressed={(prefs.comparisonLayout ?? 'side') === value}
                 onClick={() => onPrefs((p) => ({ ...p, comparisonLayout: value }))}
-                className={`rounded-full border px-4 py-2 text-sm font-bold ${ (prefs.comparisonLayout ?? 'side') === value ? 'bg-leaf border-leaf text-[#12231c]' : 'bg-white border-gray-200 text-[#19261f]' }`}>
+                className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-bold ${ (prefs.comparisonLayout ?? 'side') === value ? 'bg-leaf border-leaf text-[#12231c]' : 'bg-white border-gray-200 text-[#19261f]' }`}>
                 {label}
               </button>
             ))}
@@ -351,17 +349,15 @@ export const BibleReader: React.FC<Props> = ({ prefs, translation, translations,
       {/* Chapter bar: previous · Listen · next. Hidden while verses are selected (the verse panel takes its place). */}
       {!loading && selected.size === 0 ? (
         <div
-          className={`fixed left-1/2 -translate-x-1/2 z-[120] w-full max-w-[500px] px-4 bottom-[calc(max(12px,env(safe-area-inset-bottom))+84px)] transition-transform duration-300 ease-out motion-reduce:transition-none ${
-            dockHidden ? 'translate-y-[84px]' : 'translate-y-0'
-          }`}
+          className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-1/2 z-[120] w-full max-w-[500px] -translate-x-1/2 px-4"
         >
-          <div className="flex items-center gap-1.5 rounded-[20px] border border-[#c9a35a]/40 bg-[#12241c] text-cream shadow-lift p-1.5">
+          <div className="flex items-center gap-1.5 rounded-[20px] border border-gold-light bg-white text-burgundy shadow-card p-1.5">
             <button
               type="button"
               disabled={!prev}
               onClick={() => prev && onGoTo(prev.bookId, prev.chapter)}
               aria-label={prev ? `Previous chapter: ${bookById(prev.bookId)!.name} ${prev.chapter}` : 'No previous chapter'}
-              className="h-11 w-11 shrink-0 rounded-[14px] inline-flex items-center justify-center disabled:opacity-30 active:bg-white/10"
+              className="h-11 w-11 shrink-0 rounded-[14px] inline-flex items-center justify-center disabled:opacity-30 active:bg-gold-light/60"
             >
               <ChevronLeft size={20} aria-hidden />
             </button>
@@ -376,7 +372,7 @@ export const BibleReader: React.FC<Props> = ({ prefs, translation, translations,
                 <span className="truncate">{listening ? 'Stop listening' : `Listen to ${book.name} ${book.chapters > 1 ? prefs.chapter : ''}`}</span>
               </button>
             ) : (
-              <span className="flex-1 text-center text-[13px] font-semibold text-cream/80 truncate">
+              <span className="flex-1 text-center text-[13px] font-semibold text-ink-muted truncate">
                 {book.name} {book.chapters > 1 ? prefs.chapter : ''}
               </span>
             )}
@@ -385,7 +381,7 @@ export const BibleReader: React.FC<Props> = ({ prefs, translation, translations,
               disabled={!next}
               onClick={() => next && onGoTo(next.bookId, next.chapter)}
               aria-label={next ? `Next chapter: ${bookById(next.bookId)!.name} ${next.chapter}` : 'No next chapter'}
-              className="h-11 w-11 shrink-0 rounded-[14px] inline-flex items-center justify-center disabled:opacity-30 active:bg-white/10"
+              className="h-11 w-11 shrink-0 rounded-[14px] inline-flex items-center justify-center disabled:opacity-30 active:bg-gold-light/60"
             >
               <ChevronRight size={20} aria-hidden />
             </button>

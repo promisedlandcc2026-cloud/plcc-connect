@@ -38,12 +38,12 @@ export const MemberHomeSermon: React.FC = () => {
       {loading ? <LoadingState message="Loading sermon…" /> : null}
       {!loading && error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
       {!loading && !error && sermon ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gold-light bg-white shadow-sm px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-ink-muted truncate">
               {sermon.date ? formatSermonDate(sermon.date) : 'Latest sermon'}
             </p>
-            <h3 className="text-[15px] font-bold text-ink leading-snug line-clamp-2">{sermon.title}</h3>
+            <h3 className="font-display text-xl font-bold leading-snug text-burgundy break-words">{sermon.title}</h3>
             {sermon.scripture || sermon.speaker ? (
               <p className="text-xs text-gray-500 truncate">
                 {[sermon.scripture, sermon.speaker].filter(Boolean).join(' · ')}

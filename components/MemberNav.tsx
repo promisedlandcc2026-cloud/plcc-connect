@@ -14,7 +14,6 @@ import { useAuth } from '../context/AuthContext';
 import { useHuddleLive } from '../context/HuddleLiveContext';
 import { HuddleLiveDot } from './huddle/HuddleLiveDot';
 import { AppsSheet } from './AppsSheet';
-import { showDock, useDockHidden } from '../lib/dockAutoHide';
 import {
   prefetchCommunityChunks,
   prefetchEventsChunk,
@@ -83,6 +82,7 @@ const ITEMS: MemberNavItem[] = [
       pathname === '/serve/my' ||
       pathname === '/notes' ||
       pathname === '/bible' ||
+      pathname === '/daily' ||
       pathname.startsWith('/notes/') ||
       pathname === '/card' ||
       pathname.startsWith('/card/') ||
@@ -96,30 +96,18 @@ const ITEMS: MemberNavItem[] = [
   },
 ];
 
-/**
- * Member bottom bar — Home · Community · Events · Prayer · Me · Apps — PLCC Tribes style:
- * a light ivory bar along the bottom of the app column, forest-green icons with
- * their names, and a gold underline under the tab you're on. Hides while you
- * scroll down and comes back when you scroll up or tap into it (same as before).
- */
 export const MemberNav: React.FC = () => {
   const location = useLocation();
   const { unreadBadge } = useNotifications();
   const { identity } = useAuth();
   const avatarUrl = identity?.avatarUrl || null;
   const { anyLive } = useHuddleLive();
-  const dockHidden = useDockHidden();
   const [appsOpen, setAppsOpen] = useState(false);
 
   return (
-    <div
-      onFocusCapture={showDock}
-      className={`pointer-events-none fixed bottom-0 left-1/2 z-[110] w-full max-w-[500px] -translate-x-1/2 transition-transform duration-300 ease-out motion-reduce:transition-none ${
-        dockHidden ? 'translate-y-full' : 'translate-y-0'
-      }`}
-    >
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[110] mx-auto w-full max-w-[500px]">
       <nav
-        className="awc-dock pointer-events-auto flex items-stretch px-1 pb-[env(safe-area-inset-bottom)]"
+        className="awc-dock pointer-events-auto grid grid-cols-[1fr_1.55fr_1fr_1fr_1fr_1fr] gap-0.5 px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]"
         aria-label="Member navigation"
       >
         {ITEMS.map((item) => {
@@ -144,9 +132,7 @@ export const MemberNav: React.FC = () => {
               onFocus={() => item.onPrefetch?.()}
               onMouseEnter={() => item.onPrefetch?.()}
               onTouchStart={() => item.onPrefetch?.()}
-              className={`awc-dock-tab relative flex min-h-[64px] min-w-0 basis-0 ${item.label.length > 7 ? 'grow-[1.3]' : 'grow'} flex-col items-center justify-center gap-1 pt-1.5 pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C9A35A] active:bg-white/[0.05] ${
-                active ? 'text-[#E4C36A]' : 'text-[#F4ECDB]/85 hover:text-[#F4ECDB]'
-              }`}
+              className="awc-dock-tab relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold"
             >
               <span className="relative inline-flex shrink-0 items-center justify-center">
                 {item.isMe && avatarUrl ? (
@@ -164,19 +150,16 @@ export const MemberNav: React.FC = () => {
                   </span>
                 ) : null}
                 {showBadge ? (
-                  <span className="absolute -right-3 -top-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#C9A35A] text-[#12231c] text-xs font-extrabold leading-5 text-center ring-2 ring-[#022716]">
+                  <span className="absolute -right-3 -top-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#C9A35A] text-[#12231c] text-xs font-extrabold leading-5 text-center ring-2 ring-white">
                     {unreadBadge}
                   </span>
                 ) : null}
               </span>
               {/* Every tab keeps its name under the icon — easier for members who read the words. */}
-              <span aria-hidden className={`max-w-full truncate text-[12px] leading-none tracking-[-0.01em] ${active ? 'font-bold' : 'font-semibold'}`}>
+              <span aria-hidden className={`max-w-full text-xs leading-none tracking-[-0.01em] ${active ? 'font-bold' : 'font-semibold'}`}>
                 {item.label}
               </span>
-              <span
-                aria-hidden
-                className={`awc-dock-mark absolute bottom-1 h-[3px] rounded-full bg-[#E4C36A] ${active ? 'w-8 opacity-100' : 'w-0 opacity-0'}`}
-              />
+
             </Link>
           );
         })}
@@ -185,12 +168,13 @@ export const MemberNav: React.FC = () => {
           type="button"
           onClick={() => setAppsOpen(true)}
           aria-haspopup="dialog"
+          aria-expanded={appsOpen}
           title="Apps"
           data-testid="dock-apps"
-          className="awc-dock-tab relative flex min-h-[64px] min-w-0 basis-0 grow flex-col items-center justify-center gap-1 pt-1.5 pb-2 text-[#F4ECDB]/85 hover:text-[#F4ECDB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C9A35A] active:bg-white/[0.05]"
+          className="awc-dock-tab relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 font-semibold focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold"
         >
           <LayoutGrid size={23} strokeWidth={1.8} aria-hidden />
-          <span aria-hidden className="max-w-full truncate text-[12px] leading-none tracking-[-0.01em] font-semibold">Apps</span>
+          <span aria-hidden className="max-w-full text-xs leading-none tracking-[-0.01em] font-semibold">Apps</span>
         </button>
       </nav>
       {appsOpen ? <AppsSheet onClose={() => setAppsOpen(false)} /> : null}

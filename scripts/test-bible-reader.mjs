@@ -74,11 +74,11 @@ test('bottom menu tucks away while reading and comes back on scroll up', async (
   assert.equal(nextHidden(false, { y: 4180, lastY: 4000, ...page }), false, 'end of chapter shows');
 
   const reader = read('components/bible/BibleReader.tsx');
-  assert.match(reader, /useAutoHideDock\(selected\.size === 0\)/);
-  assert.match(reader, /dockHidden \? 'translate-y-\[84px\]'/);
-  for (const dock of ['components/BottomNav.tsx', 'components/MemberNav.tsx']) {
-    const src = read(dock);
-    assert.match(src, /useDockHidden\(\)/, dock);
-    assert.match(src, /onFocusCapture=\{showDock\}/, dock);
-  }
+  assert.match(reader, /bottom-\[calc\(4rem\+env\(safe-area-inset-bottom\)\)\]/);
+  const visitorDock = read('components/BottomNav.tsx');
+  assert.match(visitorDock, /useDockHidden\(\)/);
+  assert.match(visitorDock, /onFocusCapture=\{showDock\}/);
+  const memberDock = read('components/MemberNav.tsx');
+  assert.match(memberDock, /fixed inset-x-0 bottom-0/);
+  assert.doesNotMatch(memberDock, /translate-y-full/);
 });

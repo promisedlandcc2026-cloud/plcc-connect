@@ -8,7 +8,7 @@ import { prefetchNotificationsChunk } from '../../lib/prefetchMemberChunks';
 import { TribesMark } from './TribesMark';
 
 const ICON_BTN =
-  'relative inline-flex h-11 w-11 items-center justify-center rounded-full text-[#E4C36A] hover:bg-white/10 active:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C36A]';
+  'relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-eggshell text-burgundy hover:bg-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C36A]';
 
 /**
  * PLCC Tribes top bar: forest green, the official sun-and-road mark, ivory
@@ -19,7 +19,7 @@ export const TribesHeader: React.FC<{ showChat?: boolean }> = ({ showChat = true
   const { unreadBadge } = useNotifications();
   const { anyLive } = useHuddleLive();
   return (
-    <header className="tribes-bar -mx-5 flex items-center px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] gap-2 min-[360px]:gap-3">
+    <header className="border-b border-gold-light bg-white -mx-5 flex items-center px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] gap-2 min-[360px]:gap-3">
       <Link
         to="/"
         className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 min-[360px]:gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C36A]"
@@ -28,8 +28,8 @@ export const TribesHeader: React.FC<{ showChat?: boolean }> = ({ showChat = true
         <TribesMark className="h-10 w-auto shrink-0 text-[#E4C36A] min-[360px]:h-11" />
         <span aria-hidden className="h-9 w-px shrink-0 bg-[#E4C36A]/55" />
         <span className="flex min-w-0 flex-col leading-none">
-          <span className="tribes-gold-text truncate font-display text-[26px] font-bold min-[360px]:text-[28px]">Tribes</span>
-          <span className="mt-1 truncate text-[11px] font-semibold tracking-[0.24em] text-[#F4ECDB]/85">PROMISED LAND CC</span>
+          <span className="text-burgundy font-display text-[26px] font-bold min-[360px]:text-[28px]">Tribes</span>
+          <span className="mt-1 text-xs font-semibold leading-tight text-ink-muted">Promised Land Christian Center</span>
         </span>
       </Link>
       {showChat ? (

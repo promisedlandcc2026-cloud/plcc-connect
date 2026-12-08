@@ -147,7 +147,7 @@ describe('Home visitor vs member wiring', () => {
 describe('My PLCC sections contracts', () => {
   it('MemberHome composes Phase 1 header then feed sections', () => {
     const src = readFileSync(join(root, 'components/member/MemberHome.tsx'), 'utf8');
-    assert.ok(src.includes('awc-home-shell'));
+    assert.ok(src.includes('tribes-home'));
     const order = [
       'SeasonHeroLayer',
       'MemberHomeHeader',
@@ -193,17 +193,19 @@ describe('My PLCC sections contracts', () => {
     }
   });
 
-  it('MemberHomeHeader greets by first name, shows Next up and one row of shortcuts', () => {
+  it('MemberHomeHeader greets by first name and combines member shortcuts with Today stories', () => {
     const src = readFileSync(join(root, 'components/member/MemberHomeHeader.tsx'), 'utf8');
     assert.ok(src.includes('memberHomeGreeting(identity?.name'));
     assert.equal(src.includes('identity?.email'), false);
     assert.ok(src.includes('pickNextUp'));
+    const stories = readFileSync(join(root, 'components/sanctuary/TodayStories.tsx'), 'utf8');
+    assert.match(src, /<TodayStories tone="light" actions=/);
     for (const label of ['Give', 'My QR', 'Notes', 'Watch']) {
-      assert.ok(src.includes(`>${label}</span>`), label);
+      assert.match(src, new RegExp(` /> ${label}</(?:button|Link)>`));
     }
-    // Prayer and Bible already have a home (bottom bar / Today circles) — not repeated here.
-    assert.equal(src.includes('>Prayer</span>'), false);
-    assert.equal(src.includes('>Bible</span>'), false);
+    for (const label of ['Verse', 'Bible', 'Canaan News', 'Prayer']) {
+      assert.match(stories, new RegExp(` /> ${label}\\s*</(?:button|Link)>`));
+    }
     assert.ok(src.includes('GiveModule'));
     assert.ok(src.includes('MyPassQrModal'));
   });

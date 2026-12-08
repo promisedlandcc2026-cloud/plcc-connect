@@ -15,17 +15,17 @@ export default {
             },
             colors: {
                 burgundy: {
-                    DEFAULT: '#1d372c',
+                    DEFAULT: '#063B2B',
                     dark: '#12231c',
                     light: '#2b4a3c',
                 },
                 gold: {
-                    DEFAULT: '#C9A35A',
-                    light: '#E8D8B2',
-                    cream: '#f6f1e6',
+                    DEFAULT: '#D4A63C',
+                    light: '#F3E7C8',
+                    cream: '#F8F5EE',
                 },
                 /** PLCC ivory page background (warmer than AWC Connect's eggshell). */
-                eggshell: '#F7F1E5',
+                eggshell: '#F8F5EE',
                 /** Sanctuary: evening grounds and gold-leaf light (see index.css). */
                 wine: {
                     night: '#0e1512',
@@ -33,16 +33,16 @@ export default {
                     deep: '#0b0f0d',
                 },
                 leaf: '#E4C36A',
-                cream: '#F7F1E5',
+                cream: '#F8F5EE',
                 /** gray-500 darkened so secondary text passes WCAG AA on white and eggshell. */
                 gray: {
-                    500: '#636A77',
+                    500: '#68736C',
                 },
                 /** Body text */
                 ink: {
-                    DEFAULT: '#1A1A1A',
-                    muted: '#4B5563',
-                    soft: '#636A77',
+                    DEFAULT: '#202722',
+                    muted: '#68736C',
+                    soft: '#68736C',
                 },
                 /** Gold that passes contrast as text on white/eggshell (brand gold is for fills). */
                 'gold-ink': '#7A5C0F',

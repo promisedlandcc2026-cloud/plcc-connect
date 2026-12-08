@@ -80,17 +80,17 @@ describe('kit components', () => {
     }
   });
 
-  it('member bottom bar is the PLCC Tribes forest bar: sentence case, gold underline on the current tab', () => {
+  it('member bottom bar is fixed, ivory, and preserves all six labels and badges', () => {
     const nav = read('components/MemberNav.tsx');
-    assert.match(nav, /awc-dock/);
-    assert.match(nav, /awc-dock-mark[\s\S]*bg-\[#E4C36A\][\s\S]*active \? 'w-8 opacity-100'/);
-    // Every tab keeps its name under the icon; "Community" gets a little more room.
-    assert.match(nav, /item\.label\.length > 7 \? 'grow-\[1\.3\]'/);
+    const css = read('index.css');
+    assert.match(nav, /grid-cols-\[1fr_1\.55fr_1fr_1fr_1fr_1fr\]/);
     assert.match(nav, /\{item\.label\}\s*<\/span>/);
-    assert.equal(nav.includes('max-w-0'), false, 'names are never hidden');
-    assert.match(read('index.css'), /prefers-reduced-motion: reduce\)[\s\S]*\.awc-dock-tab/);
-    assert.equal(/text-xs uppercase/.test(nav), false);
-    assert.match(read('index.css'), /\.awc-dock \{[\s\S]*backdrop-filter/);
+    for (const label of ['Home', 'Community', 'Events', 'Prayer', 'Me']) assert.ok(nav.includes(`label: '${label}'`));
+    assert.match(nav, />Apps<\/span>/);
+    assert.match(nav, /unreadBadge/);
+    assert.match(nav, /safe-area-inset-bottom/);
+    assert.match(css, /\.awc-dock \{\s*background: #fff/);
+    assert.match(css, /\.awc-dock-tab\[aria-current\][^{]*\{\s*background: var\(--awc-burgundy\);\s*color: #fff/);
   });
 });
 
