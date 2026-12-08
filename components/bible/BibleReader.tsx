@@ -107,13 +107,15 @@ export const BibleReader: React.FC<Props> = ({ prefs, translation, translations,
     void load();
   }, [load]);
 
+  const chapterReady = !loading && data?.bookId === book.id
+    && data.chapter === prefs.chapter && data.translation === translation;
+
   useEffect(() => {
-    if (loading || !data) return;
+    if (!chapterReady) return;
     const target = highlight ? document.getElementById(`v${highlight.from}`) : null;
     if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
     else topRef.current?.scrollIntoView({ block: 'start' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, data]);
+  }, [chapterReady, data, highlight]);
 
   // Follow along while listening.
   useEffect(() => {
@@ -233,28 +235,43 @@ export const BibleReader: React.FC<Props> = ({ prefs, translation, translations,
             </div> : null}
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="relative text-[13px] font-bold text-ink-soft">Language
+        <div className="grid grid-cols-6 gap-3">
+          <label className="relative col-span-3 min-w-0 text-[13px] font-bold text-ink-soft">Language
             <select className={`${selectClass} mt-1`} value={currentLanguage} onChange={(e) => { const first = translations.find((t) => t.language === e.target.value); if (first) onPrefs((p) => ({ ...p, translation: first.id, under: p.under === first.id ? null : p.under })); }}>
               {languages.map((t) => <option key={t.language} value={t.language}>{t.languageLabel}</option>)}
             </select>
             <ChevronDown size={18} className="pointer-events-none absolute right-3 bottom-[15px] text-[#f3d27a]" aria-hidden />
           </label>
-          <label className="relative text-[13px] font-bold text-ink-soft">Bible
+          <label className="relative col-span-3 min-w-0 text-[13px] font-bold text-ink-soft">Bible
             <select className={`${selectClass} mt-1`} value={translation} onChange={(e) => onPrefs((p) => ({ ...p, translation: e.target.value, under: p.under === e.target.value ? null : p.under }))}>
               {translations.filter((t) => t.language === currentLanguage).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
             <ChevronDown size={18} className="pointer-events-none absolute right-3 bottom-[15px] text-[#f3d27a]" aria-hidden />
           </label>
-          <label className="relative text-[13px] font-bold text-ink-soft">Book
+          <label className="relative col-span-2 min-w-0 text-[13px] font-bold text-ink-soft">Book
             <select className={`${selectClass} mt-1`} value={book.id} onChange={(e) => onGoTo(e.target.value, 1)}>
               {BIBLE_BOOKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
             <ChevronDown size={18} className="pointer-events-none absolute right-3 bottom-[15px] text-[#f3d27a]" aria-hidden />
           </label>
-          <label className="relative text-[13px] font-bold text-ink-soft">Chapter
+          <label className="relative col-span-2 min-w-0 text-[13px] font-bold text-ink-soft">Chapter
             <select className={`${selectClass} mt-1`} value={prefs.chapter} onChange={(e) => onGoTo(book.id, Number(e.target.value))}>
               {Array.from({ length: book.chapters }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+            </select>
+            <ChevronDown size={18} className="pointer-events-none absolute right-3 bottom-[15px] text-[#f3d27a]" aria-hidden />
+          </label>
+          <label className="relative col-span-2 min-w-0 text-[13px] font-bold text-ink-soft">Verse
+            <select
+              className={`${selectClass} mt-1 disabled:cursor-default disabled:opacity-60`}
+              disabled={!chapterReady || !data.verses.length}
+              value={chapterReady && data.verses.some((v) => v.n === highlight?.from) ? highlight?.from ?? '' : ''}
+              onChange={(e) => {
+                const verse = Number(e.target.value);
+                onGoTo(book.id, prefs.chapter, verse ? { from: verse, to: verse } : null);
+              }}
+            >
+              <option value="">All</option>
+              {chapterReady && data.verses.map((v) => <option key={v.n} value={v.n}>{v.n}</option>)}
             </select>
             <ChevronDown size={18} className="pointer-events-none absolute right-3 bottom-[15px] text-[#f3d27a]" aria-hidden />
           </label>
