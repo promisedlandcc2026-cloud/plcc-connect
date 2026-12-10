@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { canViewIssues } from '../lib/issueReport';
+import { PLCC_GAMES_URL } from '../lib/awcOneLink';
 import { canUploadMusicCached } from '../lib/kaLinkMusic';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ListGroup, ListRow } from '../components/ui/ListRow';
@@ -123,7 +124,7 @@ const MORE_EMOJI: Record<string, string> = {
   Daily: '🌅',
   Bible: '📖',
   'Notes & Journal': '📝',
-  'PLCC Ark': '🚢',
+  Games: '🎮',
   Directory: '📒',
   'Edit profile': '✏️',
   Settings: '⚙️',
@@ -319,18 +320,15 @@ export const MemberMePage: React.FC = () => {
       icon: BookOpen,
       onPrefetch: prefetchNotesChunks,
     },
-    ...(import.meta.env.VITE_ARK_ENABLED !== 'false'
-      ? [
-          {
-            group: 'church' as const,
-            kind: 'route' as const,
-            to: '/ark',
-            label: 'PLCC Ark',
-            description: 'Retro games · earn PLCC Bucks',
-            icon: Gamepad2,
-          },
-        ]
-      : []),
+    // Dec 2026: PLCC Games (in PLCC ONE) replace the old Ark retro games here.
+    {
+      group: 'church',
+      kind: 'external',
+      href: PLCC_GAMES_URL,
+      label: 'Games',
+      description: 'Word of Faith and Bible trivia',
+      icon: Gamepad2,
+    },
     {
       group: 'church',
       kind: 'route',

@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { awcChatSignedInUrl, AWC_CHAT_ORIGIN } from '../lib/awcChatMove';
-import { AWC_ONE_URL } from '../lib/awcOneLink';
+import { AWC_ONE_URL, PLCC_GAMES_URL } from '../lib/awcOneLink';
 import { canOpenVaultStaffLink, VAULT_PUBLIC_ORIGIN } from '../lib/staffVaultAccess';
 import { isCallActive } from '../lib/staleBuild';
 import { ModalShell } from './ui/ModalShell';
@@ -50,6 +50,7 @@ export const AppsSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     ...(canOpenVaultStaffLink(identity?.role)
       ? [{ label: 'PLCC Canaan', note: 'Staff and leadership tools', open: () => go(VAULT_PUBLIC_ORIGIN) }]
       : []),
+    { label: 'PLCC Games', note: 'Word of Faith and Bible trivia', open: () => go(PLCC_GAMES_URL) },
     { label: 'All PLCC apps', note: 'The PLCC ONE home screen', open: () => go(AWC_ONE_URL) },
   ];
   return (
