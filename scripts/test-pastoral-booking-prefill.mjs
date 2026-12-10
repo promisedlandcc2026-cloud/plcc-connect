@@ -14,3 +14,17 @@ describe('website pastoral request prefill',()=>{
     assert.equal(pastoralMessage('Wedding','counseling','hello'),'hello');
   });
 });
+import {missingOtherDetail} from '../lib/pastoralService.js';
+describe('"Something else" must say what it is',()=>{
+  it('puts the answer in the service line',()=>{
+    assert.equal(pastoralMessage('Other','appointment','hi','  House   blessing '),'[Service: Something else — House blessing]\nhi');
+    assert.equal(pastoralMessage('Other','appointment','','Prayer visit'),'[Service: Something else — Prayer visit]');
+  });
+  it('is required only for Something else',()=>{
+    assert.equal(missingOtherDetail('Other','appointment',''),true);
+    assert.equal(missingOtherDetail('Other','appointment','x'),true);
+    assert.equal(missingOtherDetail('Other','appointment','Funeral'),false);
+    assert.equal(missingOtherDetail('Wedding','appointment',''),false);
+    assert.equal(missingOtherDetail('Other','counseling',''),false);
+  });
+});
