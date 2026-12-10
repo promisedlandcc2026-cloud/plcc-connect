@@ -24,7 +24,7 @@ export const MemberHowToNote: React.FC<MemberHowToNoteProps> = ({ focus = 'both'
             <li>
               Open{' '}
               <Link to="/profile" className="font-bold text-burgundy">
-                More → My Profile
+                Me → Edit profile
               </Link>
             </li>
             <li>Turn on <span className="font-semibold">Show me in the Member Directory</span></li>
@@ -32,7 +32,7 @@ export const MemberHowToNote: React.FC<MemberHowToNoteProps> = ({ focus = 'both'
             <li>
               Others find you under{' '}
               <Link to="/directory" className="font-bold text-burgundy">
-                More → Directory
+                Me → Directory
               </Link>
             </li>
           </ol>
@@ -50,7 +50,7 @@ export const MemberHowToNote: React.FC<MemberHowToNoteProps> = ({ focus = 'both'
             <li>
               Open{' '}
               <Link to="/ministries" className="font-bold text-burgundy">
-                More → Ministries
+                Me → Ministries
               </Link>
             </li>
             <li>Open a ministry hub</li>

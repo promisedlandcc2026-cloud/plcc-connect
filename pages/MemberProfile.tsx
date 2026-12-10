@@ -439,7 +439,7 @@ export const MemberProfilePage: React.FC = () => {
               <PrivacyToggle
                 id="dir-opt-in"
                 label="Show me in the Member Directory"
-                hint="When this is on, approved members can find you in More → Directory."
+                hint="When this is on, approved members can find you in Me → Directory."
                 checked={privacy.directoryOptIn}
                 disabled={privacySaving}
                 onChange={(next) => void handlePrivacyChange({ directoryOptIn: next })}
