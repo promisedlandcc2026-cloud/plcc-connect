@@ -47,13 +47,8 @@ export const MemberHowToNote: React.FC<MemberHowToNoteProps> = ({ focus = 'both'
         <div className="space-y-1.5">
           <p className="text-sm font-bold text-[#1A1A1A]">Join a ministry</p>
           <ol className="list-decimal list-inside text-xs text-gray-600 leading-relaxed space-y-0.5">
-            <li>
-              Open{' '}
-              <Link to="/ministries" className="font-bold text-burgundy">
-                Me → Ministries
-              </Link>
-            </li>
-            <li>Open a ministry hub</li>
+            {/* This tip sits on the Ministries page itself, so no link back to the same page. */}
+            <li>Pick a ministry hub from the list below</li>
             <li>Tap <span className="font-semibold">Request to join</span> and pick a team</li>
             <li>Status stays pending until leadership reviews</li>
           </ol>

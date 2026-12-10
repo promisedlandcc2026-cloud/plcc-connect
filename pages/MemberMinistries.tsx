@@ -95,9 +95,12 @@ export const MemberMinistriesPage: React.FC = () => {
         backLabel="Home"
       />
 
-      <div className="mb-6">
-        <MemberHowToNote focus="ministries" />
-      </div>
+      {/* Only show how to join once there is something to join (otherwise it sends people in a circle). */}
+      {!loading && !error && (explore.length > 0 || myMinistries.length > 0) ? (
+        <div className="mb-6">
+          <MemberHowToNote focus="ministries" />
+        </div>
+      ) : null}
 
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-gray-500 py-8 justify-center">
@@ -120,9 +123,27 @@ export const MemberMinistriesPage: React.FC = () => {
       ) : null}
 
       {!loading && !error && explore.length === 0 && myMinistries.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-200 bg-white/70 px-4 py-8 text-center">
-          <Users size={22} className="mx-auto text-gray-500 mb-2" aria-hidden />
-          <p className="text-sm text-gray-500">No ministries are listed yet.</p>
+        <div className="rounded-2xl border border-dashed border-gray-200 bg-white/70 px-5 py-8 text-center">
+          <Users size={24} className="mx-auto text-gold-ink mb-3" aria-hidden />
+          <p className="text-base font-bold text-[#1A1A1A]">Ministries are coming soon</p>
+          <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">
+            Our church leaders are still setting up the ministry groups. When they are ready, you will be able to
+            join one right here.
+          </p>
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
+            <Link
+              to="/community"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-burgundy px-5 text-sm font-bold text-white"
+            >
+              Go to Community
+            </Link>
+            <Link
+              to="/"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-burgundy/20 px-5 text-sm font-bold text-burgundy"
+            >
+              Back to Home
+            </Link>
+          </div>
         </div>
       ) : null}
 
