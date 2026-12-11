@@ -4,6 +4,9 @@ import React, { lazy } from 'react';
 import { AppCrashBoundary } from './components/routing/AppCrashBoundary';
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import PopupAnnouncements from './components/PopupAnnouncements';
+import { supabase } from './lib/supabase';
+import { VAULT_PUBLIC_ORIGIN } from './lib/staffVaultAccess';
 import { NotificationsProvider } from './context/NotificationsContext';
 import BirthdayPopup from './components/BirthdayPopup';
 import { SeasonThemeProvider } from './components/season/SeasonThemeProvider';
@@ -158,7 +161,7 @@ const AppShell: React.FC<{ hasSeenSplash: boolean; onSplashComplete: () => void 
   onSplashComplete,
 }) => {
   const location = useLocation();
-  const { memberAccessState } = useAuth();
+  const { memberAccessState, user: authUser, isLoading: authLoading } = useAuth();
   const isApprovedMember = memberAccessState === 'approved_member';
   const isWelcomeScreen =
     location.pathname === '/welcome' || (location.pathname === '/' && !hasSeenSplash);
@@ -179,6 +182,15 @@ const AppShell: React.FC<{ hasSeenSplash: boolean; onSplashComplete: () => void 
       {isApprovedMember && hasSeenSplash && <BirthdayPopup />}
       {/* "A new version is ready — Update" after each fix or upgrade. */}
       <UpdateBanner appName="Tribes" />
+      {/* Pop-up announcements leaders publish in PLCC Canaan (Dec 11 2026); not over the welcome splash. */}
+      {!isWelcomeScreen && !authLoading && (
+        <PopupAnnouncements
+          apiBase={VAULT_PUBLIC_ORIGIN}
+          platform="tribes"
+          userKey={authUser?.id ?? null}
+          getToken={async () => (await supabase.auth.getSession()).data.session?.access_token ?? null}
+        />
+      )}
       <Routes>
         <Route
           path="/"
