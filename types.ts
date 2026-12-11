@@ -24,6 +24,9 @@ export interface Announcement {
   date: string;
   image_url?: string;
   imageUrl?: string;
+  /** Optional button (Dec 11 2026): e.g. "RSVP now" → the event's sign-up page. */
+  link_url?: string | null;
+  link_label?: string | null;
 }
 
 export interface ChurchEvent {

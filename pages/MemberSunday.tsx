@@ -397,6 +397,8 @@ const SundayAnnouncements: React.FC = () => {
                     description: item.summary,
                     date: item.dateLabel,
                     imageUrl: item.imageUrl || undefined,
+                    link_url: item.raw?.link_url ? String(item.raw.link_url) : null,
+                    link_label: item.raw?.link_label ? String(item.raw.link_label) : null,
                   })
                 }
                 className="w-full text-left rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"

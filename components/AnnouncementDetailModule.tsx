@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, Share2, ArrowLeft } from 'lucide-react';
+import { LinkifiedText } from './LinkifiedText';
 
 interface Announcement {
   id: string;
@@ -97,9 +98,20 @@ export const AnnouncementDetailModule: React.FC<AnnouncementDetailModuleProps> =
 
           <div className="prose prose-sm max-w-none text-gray-600 leading-relaxed space-y-4">
             {(announcement.description || '').split('\n').map((para, i) => (
-              <p key={i}>{para}</p>
+              <p key={i}><LinkifiedText text={para} /></p>
             ))}
           </div>
+
+          {announcement.link_url ? (
+            <a
+              href={announcement.link_url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-8 flex min-h-14 w-full items-center justify-center rounded-2xl bg-[#0f3d2c] px-5 text-base font-bold text-white shadow-lg active:scale-95 transition-all"
+            >
+              {announcement.link_label || 'Open link'}
+            </a>
+          ) : null}
 
           {/* Call to Action */}
           <div className="mt-12 pt-8 border-t border-gray-100">

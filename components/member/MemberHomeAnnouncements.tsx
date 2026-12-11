@@ -63,6 +63,8 @@ export const MemberHomeAnnouncements: React.FC = () => {
                     description: item.summary,
                     date: item.dateLabel,
                     imageUrl: item.imageUrl || undefined,
+                    link_url: item.raw?.link_url ? String(item.raw.link_url) : null,
+                    link_label: item.raw?.link_label ? String(item.raw.link_label) : null,
                   })
                 }
                 className="w-full overflow-hidden rounded-2xl border border-gold-light bg-white text-left shadow-card"
