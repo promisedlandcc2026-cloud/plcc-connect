@@ -2,7 +2,7 @@
  * Meniscus — Liquid Bottom Navigation Bar, a free piece by Code and Chill.
  * Full component: https://codeandchill.store/components/meniscus?utm_source=21st&utm_medium=code
  */
-import { useCallback, useLayoutEffect, useRef, type ReactNode, type PointerEvent } from 'react';
+import { useId, useCallback, useLayoutEffect, useRef, type ReactNode, type PointerEvent } from 'react';
 
 type Geo = { W: number; H: number; R: number; D: number; RB: number; S: number; slots: number[]; span: number };
 
@@ -47,6 +47,7 @@ function socketPath(g: Geo, bx: number, rb: number, sL: number, sR: number) {
 export function MeniscusTabBar({ active, label, children, columns }: {
   active: number; label: string; children: ReactNode; columns: string;
 }) {
+  const plate = useId().replace(/:/g, "");
   const selected = useRef(active);
   const dockRef = useRef<HTMLElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
@@ -145,17 +146,18 @@ export function MeniscusTabBar({ active, label, children, columns }: {
       if (!rect.width) return;
       tabRefs.current = Array.from(dock.querySelectorAll<HTMLElement>('.awc-dock-tab'));
       g.W = rect.width;
-      g.H = rect.height - 16;
+      g.H = rect.height - 30;
       g.slots = tabRefs.current.map(tab => {
         const box = tab.getBoundingClientRect();
         return box.left - rect.left + box.width / 2;
       });
       g.span = Math.min(...tabRefs.current.map(tab => tab.offsetWidth));
       const edge = Math.min(g.slots[0], g.W - g.slots[g.slots.length - 1]);
-      g.D = clamp(edge * 1.25, 32, 40);
-      g.RB = g.D / 2 + 3;
-      g.S = 5;
-      g.R = clamp(edge - reach(g.S, g.RB, 0) - 2, 1, 12);
+      g.D = Math.round(clamp(g.span * 0.88, 36, 53));
+      g.RB = g.D / 2 + 6;
+      g.S = g.D * 0.22;
+      // Allow for the stretched shoulder at the outermost destinations.
+      g.R = clamp(edge - reach(g.S * 1.46, g.RB, 0) - 1, 2, 16);
       dock.style.setProperty('--mn-size', g.D + 'px');
       jumpTo(g.slots[selected.current] ?? g.W / 2, false);
     };
@@ -192,8 +194,8 @@ export function MeniscusTabBar({ active, label, children, columns }: {
 
   return (
     <nav ref={dockRef} aria-label={label}
-      className="mn-tribes pointer-events-auto relative grid px-1"
-      style={{ gridTemplateColumns: columns, touchAction: 'pan-y', paddingBottom: 'env(safe-area-inset-bottom)' }}
+      className="mn-tribes pointer-events-auto relative grid"
+      style={{ gridTemplateColumns: columns, touchAction: 'pan-y', marginBottom: 'calc(12px + env(safe-area-inset-bottom))' }}
       onPointerDown={e => {
         if (e.button === 0 && e.isPrimary) drag.current = { pid: e.pointerId, startX: e.clientX, suppress: false };
       }}
@@ -217,21 +219,53 @@ export function MeniscusTabBar({ active, label, children, columns }: {
       onDragStart={e => e.preventDefault()}
     >
       <style>{`
-        .mn-tribes .awc-dock-tab { height:64px; min-width:0; padding:0; gap:0; background:transparent; color:var(--awc-burgundy); }
-        .mn-tribes .awc-dock-tab > :first-child { position:absolute; top:28px; transform:translateY(calc(-50% - 12px * var(--mn-t,0))); }
-        .mn-tribes .awc-dock-tab > :last-child { position:absolute; bottom:6px; font-size:clamp(10px,3.05vw,12px); }
-        .mn-tribes .awc-dock-tab svg { color:var(--awc-burgundy); }
+        .mn-tribes {
+          margin-inline:4%; padding-inline:8%; height:108px;
+          isolation:isolate;
+          border-radius:16px;
+        }
+        .mn-tribes::before {
+          content:""; position:absolute; inset:-12px -4.35% calc(-12px - env(safe-area-inset-bottom));
+          background:linear-gradient(transparent,#faf7ee 30%,#faf7ee 100%);
+          pointer-events:none; z-index:-1;
+        }
+        .mn-tribes .awc-dock-tab {
+          height:108px; min-width:0; padding:0; gap:0; background:transparent;
+          color:#50675f; --mn-t:0;
+        }
+        .mn-tribes .awc-dock-tab > :first-child {
+          position:absolute; top:69px; left:50%;
+          transform:translate(-50%,calc(-50% - 39px * var(--mn-t)));
+          will-change:transform;
+        }
+        .mn-tribes .awc-dock-tab > :last-child {
+          position:absolute; bottom:13px; left:50%; transform:translateX(-50%);
+          width:max-content; max-width:none; font-size:11px; line-height:14px;
+          font-weight:700; letter-spacing:.035em; color:var(--awc-burgundy);
+          opacity:var(--mn-t); pointer-events:none;
+        }
+        .mn-tribes .awc-dock-tab:is([aria-current],[aria-expanded=true]) { background:transparent; color:var(--awc-burgundy); }
         .mn-tribes .awc-dock-tab:is([aria-current],[aria-expanded=true]) svg { color:var(--awc-burgundy); }
-        .mn-tribes .awc-dock-tab:is([aria-current],[aria-expanded=true]) { background:transparent; color:var(--awc-burgundy); font-weight:700; }
-        .mn-tribes .mn-bead { width:var(--mn-size); height:var(--mn-size); margin:calc(var(--mn-size) / -2) 0 0 calc(var(--mn-size) / -2);
-          background:linear-gradient(155deg,#ffe7a0,var(--awc-gold)); box-shadow:0 0 0 2px #fffaf0,0 3px 9px #063b2b30; }
+        .mn-tribes .mn-bead {
+          width:var(--mn-size); height:var(--mn-size);
+          margin:calc(var(--mn-size) / -2) 0 0 calc(var(--mn-size) / -2);
+          background:linear-gradient(168deg,#ffe48b,#ffd044 70%,#edb834);
+          box-shadow:0 0 0 1px #efbd48aa,0 0 26px 2px #e9ae3440,0 10px 18px -7px #513b1a99,
+            inset 0 0 0 1px #ffffff85,inset 0 -3px 6px -3px #92631840;
+        }
       `}</style>
-      <svg aria-hidden className="pointer-events-none absolute left-0 top-4 w-full overflow-visible"
-        style={{ height:'calc(100% - 16px)', filter:'drop-shadow(0 -3px 8px #063b2b18)' }}>
-        <path ref={pathRef} visibility={active < 0 ? 'hidden' : 'visible'} fill="#fffdf7" stroke="#e7dfcd" />
-        {active < 0 && <rect width="100%" height="100%" fill="#fffdf7" />}
+      <svg aria-hidden className="pointer-events-none absolute left-0 top-[30px] w-full overflow-visible"
+        style={{ height:'calc(100% - 30px)', filter:'drop-shadow(0 6px 14px #17382830)' }}>
+        <defs>
+          <linearGradient id={plate} x2="0" y2="1">
+            <stop stopColor="#fff" />
+            <stop offset="1" stopColor="#f5f2e9" />
+          </linearGradient>
+        </defs>
+        <path ref={pathRef} visibility={active < 0 ? 'hidden' : 'visible'} fill={`url(#${plate})`} stroke="#ffffffcc" />
+        {active < 0 && <rect rx="16" width="100%" height="100%" fill="#fffdf7" />}
       </svg>
-      <span ref={beadRef} hidden={active < 0} aria-hidden className="mn-bead pointer-events-none absolute left-0 top-4 rounded-full" />
+      <span ref={beadRef} hidden={active < 0} aria-hidden className="mn-bead pointer-events-none absolute left-0 top-[30px] rounded-full" />
       {children}
     </nav>
   );
