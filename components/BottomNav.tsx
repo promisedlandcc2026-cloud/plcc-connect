@@ -1,8 +1,4 @@
-/**
- * Visitor bottom bar — PLCC Tribes ivory bar (same look as the member bar):
- * Home · Watch · Events · Prayer · Visit, full labels, and a gold underline on
- * the section you last jumped to.
- */
+import { MeniscusTabBar } from './ui/meniscus-liquid-tab-bar';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Calendar, HandHeart, Home, MapPin, PlayCircle, type LucideIcon } from 'lucide-react';
@@ -58,12 +54,13 @@ export const BottomNav: React.FC = () => {
     <div
       onFocusCapture={showDock}
       className={`pointer-events-none fixed bottom-0 left-1/2 z-[110] w-full max-w-[500px] -translate-x-1/2 transition-transform duration-300 ease-out motion-reduce:transition-none ${
-        dockHidden ? 'translate-y-full' : 'translate-y-0'
+        dockHidden ? 'translate-y-[calc(100%+16px)]' : 'translate-y-0'
       }`}
     >
-      <nav
-        aria-label="Main"
-        className="awc-dock pointer-events-auto grid grid-cols-5 items-stretch px-1 pb-[env(safe-area-inset-bottom)]"
+      <MeniscusTabBar
+        label="Main"
+        active={onHome ? ITEMS.findIndex(item => item.id === activeId) : -1}
+        columns="repeat(5, minmax(0, 1fr))"
       >
         {ITEMS.map((item) => {
           const Icon = item.icon;
@@ -80,11 +77,10 @@ export const BottomNav: React.FC = () => {
             >
               <Icon size={23} strokeWidth={active ? 2.2 : 1.8} aria-hidden />
               <span className={`max-w-full truncate text-[12px] leading-none tracking-[-0.01em] ${active ? 'font-bold' : 'font-semibold'}`}>{item.label}</span>
-              <span aria-hidden className={`awc-dock-mark absolute bottom-1 h-[3px] rounded-full bg-[#C9A35A] ${active ? 'w-8 opacity-100' : 'w-0 opacity-0'}`} />
             </button>
           );
         })}
-      </nav>
+      </MeniscusTabBar>
     </div>
   );
 };
