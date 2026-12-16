@@ -1,3 +1,4 @@
+import { MeniscusTabBar } from './ui/meniscus-liquid-tab-bar';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -106,9 +107,10 @@ export const MemberNav: React.FC = () => {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[110] mx-auto w-full max-w-[500px]">
-      <nav
-        className="awc-dock pointer-events-auto grid grid-cols-[1fr_1.55fr_1fr_1fr_1fr_1fr] gap-0.5 px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]"
-        aria-label="Member navigation"
+      <MeniscusTabBar
+        label="Member navigation"
+        active={appsOpen ? ITEMS.length : ITEMS.findIndex(item => item.match(location.pathname))}
+        columns="1fr 1.65fr 1fr 1fr 1fr 1fr"
       >
         {ITEMS.map((item) => {
           const active = item.match(location.pathname);
@@ -176,7 +178,7 @@ export const MemberNav: React.FC = () => {
           <LayoutGrid size={23} strokeWidth={1.8} aria-hidden />
           <span aria-hidden className="max-w-full text-xs leading-none tracking-[-0.01em] font-semibold">Apps</span>
         </button>
-      </nav>
+      </MeniscusTabBar>
       {appsOpen ? <AppsSheet onClose={() => setAppsOpen(false)} /> : null}
     </div>
   );
