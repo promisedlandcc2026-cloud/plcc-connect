@@ -110,7 +110,7 @@ export const MemberNav: React.FC = () => {
       <MeniscusTabBar
         label="Member navigation"
         active={appsOpen ? ITEMS.length : ITEMS.findIndex(item => item.match(location.pathname))}
-        columns="1fr 1.65fr 1fr 1fr 1fr 1fr"
+        columns="repeat(6, minmax(0, 1fr))"
       >
         {ITEMS.map((item) => {
           const active = item.match(location.pathname);
@@ -157,7 +157,7 @@ export const MemberNav: React.FC = () => {
                   </span>
                 ) : null}
               </span>
-              {/* Every tab keeps its name under the icon — easier for members who read the words. */}
+
               <span aria-hidden className={`max-w-full text-xs leading-none tracking-[-0.01em] ${active ? 'font-bold' : 'font-semibold'}`}>
                 {item.label}
               </span>
