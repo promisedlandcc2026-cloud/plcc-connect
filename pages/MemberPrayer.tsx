@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, HandHeart } from 'lucide-react';
 import { PrayerWall } from '../components/PrayerWall';
+import { PrayerTestimonies } from '../components/PrayerTestimonies';
 import { MemberPageHeader } from '../components/member/MemberPageHeader';
 import { fetchIntercessorsAccess } from '../lib/intercessorsClient';
 
@@ -43,6 +44,7 @@ export const MemberPrayerPage: React.FC = () => (
       subtitle="Share a request, or stand in agreement with others."
     />
     <IntercessorsLink />
+    <PrayerTestimonies />
     <PrayerWall />
   </main>
 );

@@ -21,6 +21,7 @@ import { handleBibleBridge } from './_utils/bibleBridge.js';
 import { handleArkBridge } from './_utils/arkBridge.js';
 import { handleGalleryBridge } from './_utils/galleryBridge.js';
 import { handlePushBridge } from './_utils/pushBridge.js';
+import { handleTestimonyBridge } from './_utils/testimonyBridge.js';
 import { handleDailyBridge } from './_utils/dailyBridge.js';
 
 const NEWS_TIMEOUT_MS = 12000;
@@ -179,6 +180,9 @@ export default async function handler(req, res) {
   }
   if (String(req.query?.bridge || '').toLowerCase() === 'push') {
     return handlePushBridge(req, res);
+  }
+  if (String(req.query?.bridge || '').toLowerCase() === 'testimonies') {
+    return handleTestimonyBridge(req, res);
   }
   if (isArkBridge(req)) {
     return handleArkBridge(req, res);

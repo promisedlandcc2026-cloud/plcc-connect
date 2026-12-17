@@ -21,6 +21,10 @@
       "destination": "/api/vault-news?bridge=prayer"
     },
     {
+      "source": "/api/testimonies",
+      "destination": "/api/vault-news?bridge=testimonies"
+    },
+    {
       "source": "/api/report",
       "destination": "/api/vault-news?bridge=report"
     },
