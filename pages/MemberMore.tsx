@@ -305,6 +305,14 @@ export const MemberMePage: React.FC = () => {
     {
       group: 'mine',
       kind: 'route',
+      to: '/sermons',
+      label: 'Sermons',
+      description: 'Watch again, notes in English and Luganda',
+      icon: BookOpenText,
+    },
+    {
+      group: 'mine',
+      kind: 'route',
       to: '/bible',
       label: 'Bible',
       description: 'Read, search, highlight and listen',

@@ -57,6 +57,12 @@ export const MemberHomeSermon: React.FC = () => {
             <NotebookPen size={16} aria-hidden />
             Take Notes
           </Link>
+          <Link
+            to="/sermons"
+            className="shrink-0 inline-flex items-center min-h-[44px] rounded-xl px-2 text-sm font-bold text-burgundy underline-offset-2 hover:underline"
+          >
+            All sermons
+          </Link>
         </div>
       ) : null}
     </div>

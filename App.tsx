@@ -69,6 +69,9 @@ const MemberNotificationsPage = lazy(() =>
     default: m.MemberNotificationsPage,
   }))
 );
+const MemberSermonsPage = lazy(() =>
+  import('./pages/MemberSermons').then((m) => ({ default: m.MemberSermonsPage }))
+);
 const MemberPrayerPage = lazy(() =>
   import('./pages/MemberPrayer').then((m) => ({ default: m.MemberPrayerPage }))
 );
@@ -296,6 +299,26 @@ const AppShell: React.FC<{ hasSeenSplash: boolean; onSplashComplete: () => void 
             <MemberGate requireAccess="approved_member">
               <LazyRoute label="Loading Prayer…" sectionLabel="Prayer">
                 <MemberPrayerPage />
+              </LazyRoute>
+            </MemberGate>
+          }
+        />
+        <Route
+          path="/sermons"
+          element={
+            <MemberGate requireAccess="approved_member">
+              <LazyRoute label="Loading Sermons…" sectionLabel="Sermons">
+                <MemberSermonsPage />
+              </LazyRoute>
+            </MemberGate>
+          }
+        />
+        <Route
+          path="/sermons/:sermonId"
+          element={
+            <MemberGate requireAccess="approved_member">
+              <LazyRoute label="Loading Sermons…" sectionLabel="Sermons">
+                <MemberSermonsPage />
               </LazyRoute>
             </MemberGate>
           }

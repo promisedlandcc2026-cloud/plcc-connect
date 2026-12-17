@@ -316,6 +316,7 @@ export async function fetchMemberHomeLatestSermon(): Promise<HomeSermonPreview |
   if (!error && data?.length) {
     for (const row of data) {
       const rec = asRecord(row);
+      if (rec.hidden === true) continue; // hidden in Sermon Manager
       if (isPlaceholderSermon({ title: String(rec.title || ''), speaker: String(rec.speaker || '') })) {
         continue;
       }
